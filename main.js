@@ -381,9 +381,13 @@ async function startApp() {
       for (const highlight of item.highlights || []) highlights.append(element('li', highlight));
       const cardHeading = element('div', undefined, 'experience-card-heading');
       cardHeading.append(element('h3', item.role));
+      if(item.company){
+        const company=element('p',undefined,'experience-company');
+        if(item.companyUrl)company.append(link(item.company,item.companyUrl,'experience-company-link'));else company.textContent=item.company;
+        copy.append(company);
+      }
       copy.append(cardHeading);
-      if (item.company) copy.append(element('p', item.company, 'experience-company'));
-      copy.append(element('p', item.summary, 'experience-summary'));
+      if(item.summary)copy.append(element('p', item.summary, 'experience-summary'));
       if (item.progression) {
         copy.append(element('p', item.progressionLabel || 'Career progression', 'experience-sublabel'), element('p', item.progression, 'experience-progression'));
       }
@@ -406,13 +410,20 @@ async function startApp() {
       }
       if(item.recognitions?.length)copy.append(element('p',item.recognitionsLabel || 'Awards & recognition','experience-sublabel'));
       for (const award of item.recognitions || []) {
-        const recognition = element('div', undefined, 'experience-recognition');
-        recognition.append(element('p', award.label, 'experience-recognition-label'), element('p', award.detail, 'experience-recognition-detail'));
-        if (award.url) recognition.append(link(award.linkLabel || 'Read more ↗', award.url, 'experience-recognition-link'));
+        const recognition = award.url?link('',award.url,'experience-recognition experience-recognition-destination'):element('div',undefined,'experience-recognition');
+        if(award.url){recognition.target='_blank';recognition.rel='noopener noreferrer';}
+        recognition.append(element('p', award.detail+(award.url?' ↗':''), 'experience-recognition-detail'));
         copy.append(recognition);
       }
       if (item.positions?.length) copy.append(element('p', item.positionsLabel || 'Experience', 'experience-sublabel'));
-      for (const position of item.positions || []) {
+      if(item.positionsStyle==='list'){
+        const history=element('ul',undefined,'experience-practice-history');
+        for(const position of item.positions || []){
+          const row=element('li');row.append(element('span',position.period),element('span',' — '),element('span',position.company,'experience-practice-name'));history.append(row);
+        }
+        copy.append(history);
+      }
+      for (const position of item.positionsStyle==='list'?[]:item.positions || []) {
         const subsection = element('section', undefined, 'experience-position');
         subsection.append(element('h4', position.company), element('p', position.period, 'experience-position-period'));
         if (position.focus) subsection.append(element('p', position.focus, 'experience-position-focus'));
@@ -427,7 +438,7 @@ async function startApp() {
       if(item.positions?.length)appendTechnologies();
       const details=element('div',undefined,'experience-details');
       const detailsInner=element('div',undefined,'experience-details-inner');
-      const summary=copy.querySelector(':scope > .experience-summary');
+      const summary=copy.querySelector(':scope > .experience-summary')||cardHeading;
       while(summary.nextElementSibling)detailsInner.append(summary.nextElementSibling);
       details.append(detailsInner);details.id=`experience-details-${list.childElementCount}`;
       details.setAttribute('role','region');

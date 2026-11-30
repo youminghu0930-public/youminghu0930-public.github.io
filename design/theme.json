@@ -542,7 +542,7 @@
     "scrollWheelMultiplier": 1,
     "scrollRevealStart": 1.02,
     "scrollRevealEnd": 0.58,
-    "scrollFadeExitRange": 0.3,
+    "scrollFadeExitRange": 0.12,
     "scrollRevealDistance": 64,
     "scrollExitDistance": 32,
     "scrollMinOpacity": 0.08,

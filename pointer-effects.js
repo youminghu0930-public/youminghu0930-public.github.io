@@ -70,6 +70,10 @@ export function installPointerEffects(hero) {
   const stopFlights = () => { flights.forEach(animation => animation.cancel()); flights = []; };
   function targetBounds() {
     if (!target) return null;
+    if(target.matches('.experience-recognition-destination')){
+      const detail=target.querySelector('.experience-recognition-detail');
+      if(detail){const range=document.createRange();range.selectNodeContents(detail);return range.getBoundingClientRect();}
+    }
     const bounds=target.getBoundingClientRect();
     if (target.matches('.project-title-link')) {
       const row=target.closest('.project-row-link').getBoundingClientRect();

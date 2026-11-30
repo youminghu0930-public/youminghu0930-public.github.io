@@ -403,52 +403,34 @@
         "period": "Mar 2022 – Present",
         "role": "AI Engineer / Team Lead",
         "company": "Ideas Lab Formosa",
+        "companyUrl": "https://ideaslab.com/",
         "summary": "Building computer vision applications from research to iOS deployment, while leading a four-engineer AI team.",
-        "tags": [
-          "Computer Vision",
-          "PyTorch",
-          "Core ML",
-          "Swift",
-          "MLOps"
-        ],
-        "tagsLabel": "Technologies",
-        "progressionLabel": "Career progression",
-        "progression": "AI Intern · Mar 2022 → AI Engineer · Jul 2022 → Team Lead · Jul 2024",
-        "highlightsLabel": "Contributions",
+        "highlightsLabel": "Key achievements",
         "highlightStyle": "list",
         "highlights": [
-          "Delivered PyTorch models to iOS through Core ML, with Swift implementations of Python processing workflows.",
-          "Created reusable training templates, traceable data-preparation scripts, and shared visualization and skeleton-mapping tools.",
-          "Built the hiring process: 40+ interviews, five full-time engineers and four interns hired.",
-          "Led an overseas annotation project covering approximately 100,000 images."
+          "Built AI-powered motion analysis end to end, from foundational research and model development to deployment in iOS applications.",
+          "Established shared MLOps workflows and a reusable development framework to support team collaboration.",
+          "Led large-scale overseas data annotation to support AI model training, covering approximately 100,000 images.",
+          "Contributed to AI team building through candidate interviews and evaluations, conducting more than 40 interviews."
         ],
         "recognitions": [
           {
-            "label": "Team achievement",
-            "detail": "Top three, Go Healthy with Taiwan 2026 · US$30,000 prize",
+            "label": "Team achievement · 2025",
+            "detail": "Top 3, Go Healthy with Taiwan 2025 · US$30,000 prize",
             "url": "https://xview.ai/ideaslab-wins-global-honors-at-go-healthy-with-taiwan-the-tech-behind-xview-ai-just-earned-international-recognition/",
             "linkLabel": "Read on Xview ↗"
           },
           {
             "label": "Company recognition · 2024",
-            "detail": "Xview selected for investment through DCO’s Generative AI Center of Excellence initiative—one of 12 selected from over 1,000 AI startups.",
+            "detail": "Xview selected for DCO investment · 1 of 12 from 1,000+ AI startups",
             "url": "https://newtalk.tw/news/view_content/937171",
             "linkLabel": "Read the coverage ↗"
           },
           {
             "label": "Investment & backing · 2024",
-            "detail": "IdeasLab backed by SparkLabs’ AIM AI Fund as part of its first cohort of 14 startups.",
+            "detail": "IdeasLab backed by SparkLabs’ AIM AI Fund",
             "url": "https://techcrunch.com/2024/09/02/sparklabs-closes-50m-fund-to-back-ai-startups/",
             "linkLabel": "Read on TechCrunch ↗"
-          }
-        ],
-        "sections": [
-          {
-            "label": "Responsibilities",
-            "items": [
-              "Lead a four-engineer AI team, guiding research, delivery, and collaboration with product and iOS teams.",
-              "Develop computer-vision pipelines for pose estimation, ball tracking, and 3D reconstruction."
-            ]
           }
         ],
         "recognitionsLabel": "Awards & recognition"
@@ -456,57 +438,34 @@
       {
         "period": "Dec 2018 – Present",
         "role": "Pharmacist",
-        "summary": "Pharmacy experience across outpatient and community care, focused on medication counseling, safe dispensing, and workflow improvement. Currently practicing part-time.",
+        "summary": "Outpatient and community pharmacist focused on safe dispensing, patient counseling, and workflow improvement. Currently practicing part-time.",
+        "highlightsLabel": "Responsibilities",
+        "highlights": [
+          "Dispense prescriptions, prepare customized medications, and manage controlled drugs.",
+          "Counsel patients on medication use, injection techniques, and prescribed dose adjustments.",
+          "Improve dispensing automation and safety checks with engineering teams.",
+          "Provide home-delivery care and support long-term care compliance and evaluation documentation."
+        ],
+        "positionsLabel": "Practice history",
+        "positionsStyle": "list",
         "positions": [
           {
-            "company": "Farhugs Clinics",
             "period": "Apr 2025 – Present · Part-time",
-            "focus": "Mental-health care",
-            "highlightsLabel": "Key responsibilities",
-            "highlights": [
-              "Provide medication counseling.",
-              "Manage controlled medications with automated error-prevention checks."
-            ]
+            "company": "Farhugs Clinics"
           },
           {
-            "company": "Cofit Clinic",
             "period": "Feb 2023 – Jan 2025 · Part-time",
-            "focus": "Weight management",
-            "highlightsLabel": "Key responsibilities",
-            "highlights": [
-              "Explain injection-pen use and medication mechanisms.",
-              "Counsel on prescribed dose adjustments.",
-              "Support customized dispensing for weight management."
-            ]
+            "company": "Cofit Clinic"
           },
           {
-            "company": "Dingxi ENT Clinic",
             "period": "Aug 2019 – Feb 2022",
-            "focus": "ENT care & automation",
-            "highlightsLabel": "Key responsibilities",
-            "highlights": [
-              "Dispense prescriptions and counsel patients.",
-              "Coordinate automated packaging setup and troubleshooting with engineers."
-            ]
+            "company": "Dingxi ENT Clinic"
           },
           {
-            "company": "Zheng Sheng Pharmacy",
             "period": "Dec 2018 – Mar 2019",
-            "focus": "Home & long-term care",
-            "highlightsLabel": "Key responsibilities",
-            "highlights": [
-              "Provide home-delivery pharmacy care.",
-              "Support long-term care facilities with regulatory and evaluation documentation."
-            ]
+            "company": "Zheng Sheng Pharmacy"
           }
-        ],
-        "tags": [
-          "Medication Counseling",
-          "Dispensing Automation",
-          "Patient Safety"
-        ],
-        "positionsLabel": "Clinical settings",
-        "tagsLabel": "Areas of practice"
+        ]
       }
     ]
   },

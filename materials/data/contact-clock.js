@@ -9,6 +9,18 @@ export function installContactClock(main){
  const decoration=main.querySelector('.contact-decorations');
  const location=decoration?.querySelector('.contact-location-intro');
  const measure=document.createElement('canvas').getContext('2d');
+ const hero=main.querySelector('.hero'),content=main.querySelector('.landing-content');
+ let viewportFrame=0;
+ const fitViewport=()=>{
+  viewportFrame=0;if(!hero||!content||!content.isConnected)return;
+  const style=getComputedStyle(hero);
+  const available=Math.max(1,hero.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-2);
+  // Measure the unscaled layout so resizing never compounds the previous fit.
+  const natural=content.offsetHeight;
+  const scale=Math.min(1,available/Math.max(1,natural));
+  content.style.scale=String(scale);
+ };
+ const scheduleViewportFit=()=>{cancelAnimationFrame(viewportFrame);viewportFrame=requestAnimationFrame(fitViewport);};
  const fit=()=>{
   if(!decoration||!location)return;
   // Derive the preferred width from the numeral typography, never from its fitted result.
@@ -28,10 +40,13 @@ export function installContactClock(main){
   const locationSize=width/(titleWidth+zoneWidth)*100;
   location.style.fontSize=`${locationSize}px`;
   clock.style.fontSize=`${width/(secondsWidth+fractionWidth)*100}px`;
+  scheduleViewportFit();
  };
  const observer=new ResizeObserver(fit);if(decoration)observer.observe(decoration);
+ const viewportObserver=new ResizeObserver(scheduleViewportFit);if(hero)viewportObserver.observe(hero);if(content)viewportObserver.observe(content);
+ window.visualViewport?.addEventListener('resize',scheduleViewportFit,{passive:true});
  window.addEventListener('resize',fit,{passive:true});
  document.fonts.ready.then(()=>{if(clock.isConnected)fit();});
  update();const timer=setInterval(update,20);document.addEventListener('visibilitychange',update);
- return()=>{window.removeEventListener('resize',fit);observer.disconnect();clearInterval(timer);document.removeEventListener('visibilitychange',update);};
+ return()=>{cancelAnimationFrame(viewportFrame);window.visualViewport?.removeEventListener('resize',scheduleViewportFit);viewportObserver.disconnect();content?.style.removeProperty('scale');window.removeEventListener('resize',fit);observer.disconnect();clearInterval(timer);document.removeEventListener('visibilitychange',update);};
 }
