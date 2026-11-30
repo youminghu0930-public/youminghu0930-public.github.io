@@ -134,6 +134,7 @@
     "TopbarPadding": "0 clamp(20px, 5vw, 88px)",
     "TopbarGap": "clamp(8px, 1.5vw, 28px)",
     "PortfolioCanvasWidth": "min(1360px, calc(100% - clamp(80px, 14vw, 240px)))",
+    "DesktopCanvasWidth": "min(1360px, calc(100vw - clamp(80px, 14vw, 240px)))",
     "HeroTopSpace": "52svh",
     "HeroBottomSpace": "22svh",
     "HeroOpeningMinHeight": "120svh",

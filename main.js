@@ -25,6 +25,10 @@ function link(label, url, className) {
   }
   return node;
 }
+function routeFromPath(pathname){
+  const route=pathname.split('/').filter(Boolean)[0]||'home';
+  return route;
+}
 function installScrollMotion(main) {
   const media = matchMedia('(prefers-reduced-motion: reduce)');
   const mobile = matchMedia(`(max-width: ${design.mobileBreakpoint})`);
@@ -76,7 +80,7 @@ function installScrollMotion(main) {
         item.scrollTarget=[0,1];
         return;
       }
-      const projectFragment=main.classList.contains('works-page')&&item.node.closest('.project');
+      const projectFragment=main.classList.contains('work-page')&&item.node.closest('.project');
       const projectRow=item.node.matches('.project-row-link');
       // Desktop editorial rows move as a group so their internal gaps cannot drift.
       const inactiveProjectMotion=projectFragment&&(mobile.matches?projectRow:!projectRow);
@@ -89,7 +93,7 @@ function installScrollMotion(main) {
         return;
       }
       const rect = bounds[index];
-      if(mobile.matches&&main.classList.contains('works-page')&&item.node.closest('.project')){
+      if(mobile.matches&&main.classList.contains('work-page')&&item.node.closest('.project')){
         const viewport=window.visualViewport;
         const viewportTop=viewport?.offsetTop||0,viewportHeight=viewport?.height||height;
         const start=viewportTop+viewportHeight*settings.mobileProjectRevealStart;
@@ -112,20 +116,20 @@ function installScrollMotion(main) {
         : item.order;
       const viewportFinish = height * (settings.scrollRevealEnd - revealOrder * settings.scrollRevealStagger);
       // Filtering offscreen projects must not change visible content's reveal position.
-      const isWorks = main.classList.contains('works-page');
+      const isWork = main.classList.contains('work-page');
       // Finish each project fragment once its full bounds enter the viewport.
       // This also works for the final row without depending on document height.
       const projectFinish = height - rect.revealHeight;
-      const finishTop = isWorks
+      const finishTop = isWork
         ? (item.node.closest('.project') ? Math.max(viewportFinish, projectFinish) : viewportFinish)
         : Math.max(viewportFinish, rect.top + scrollY - maxScroll);
       const startTop = finishTop + height * (settings.scrollRevealStart - settings.scrollRevealEnd);
       const entering = ease(clamp((startTop - rect.top) / (startTop - finishTop)));
-      const leaving = isWorks && projectRow && !mobile.matches ? 1 : ease(clamp(rect.bottom / (height * settings.scrollFadeExitRange)));
+      const leaving = isWork && projectRow && !mobile.matches ? 1 : ease(clamp(rect.bottom / (height * settings.scrollFadeExitRange)));
       let targetOffset = (1 - entering) * settings.scrollRevealDistance - (1 - leaving) * settings.scrollExitDistance;
       let targetOpacity = settings.scrollMinOpacity + (1 - settings.scrollMinOpacity) * entering * leaving;
       // Accordion layout changes must not retrigger a neighbouring row's scroll motion.
-      if(isWorks && projectRow && !mobile.matches){
+      if(isWork && projectRow && !mobile.matches){
         const position=`${scrollY}:${innerWidth}:${height}`;
         if(item.scrollPosition===position && item.scrollTarget){
           [targetOffset,targetOpacity]=item.scrollTarget;
@@ -302,7 +306,7 @@ async function startApp() {
   reducedMotion.addEventListener('change', configureScrolling);
   configureScrolling();
   function renderRoute({initial = false, scroll = {x:0, y:0}} = {}) {
-    const requested = location.pathname.split('/').filter(Boolean)[0] || 'home';
+    const requested = routeFromPath(location.pathname);
     const route = landings[requested] ? requested : 'home';
     if (route === currentRoute) return;
     cleanup();
@@ -583,7 +587,7 @@ async function startApp() {
     }
     main.append(section);
   }
-  if (route === 'works') {
+  if (route === 'work') {
     const section = element('section');
     section.id = 'projects';
     section.setAttribute('aria-label', currentPage.label);
@@ -693,7 +697,7 @@ async function startApp() {
         smoothScroll.scrollTo(position.top, {immediate:true, force:true});
       } else window.scrollTo({...position, behavior:'instant'});
     }});
-    const stopProjectPreviews = route === 'works' ? installProjectPreviews(main, projects, {setScrollPosition:top=>{
+    const stopProjectPreviews = route === 'work' ? installProjectPreviews(main, projects, {setScrollPosition:top=>{
       smoothScroll?.resize();
       if(smoothScroll)smoothScroll.scrollTo(top,{immediate:true,force:true});else window.scrollTo({top,behavior:'instant'});
     }}) : () => {};
@@ -720,7 +724,7 @@ async function startApp() {
     pendingExit=null;
   }
   async function navigatePage(pathname,scroll={x:0,y:0},{push=true}={}){
-    const route=pathname.split('/').filter(Boolean)[0]||'home';
+    const route=routeFromPath(pathname);
     if(route===currentRoute){cancelPageExit();menu.close();return;}
     const request=++routeRequest;
     if(!pendingExit){

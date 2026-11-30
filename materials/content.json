@@ -52,7 +52,7 @@
     {
       "id": "golf-2d",
       "navigationTitle": "Golf-Swing-Analysis",
-      "title": "Golf-Swing-Tracking",
+      "title": "Golf Swing Tracking",
       "productDemoUrl": "https://lnkd.in/p/gm5qnRRg",
       "summary": "Smooth, accurate joint and club tracking for real-world golf analysis.",
       "overviewIntro": "AI-powered golf swing tracking.",
@@ -196,7 +196,7 @@
     {
       "id": "golf-3d",
       "navigationTitle": "Golf-True-3D",
-      "title": "Golf-True-3D",
+      "title": "Golf True 3D",
       "productDemoUrl": "https://lnkd.in/p/gA8wCzfe",
       "summary": "Explore your golf swing in 3D, without complicated camera calibration.",
       "overviewIntro": "Calibration-free 3D swing analysis.",
@@ -318,9 +318,9 @@
       "url": "/"
     },
     {
-      "label": "Works",
-      "page": "works",
-      "url": "/works/"
+      "label": "Work",
+      "page": "work",
+      "url": "/work/"
     },
     {
       "label": "Contact",
@@ -351,7 +351,7 @@
       "actions": [
         {
           "label": "View my work",
-          "url": "/works/",
+          "url": "/work/",
           "style": "primary",
           "arrow": "→"
         },
@@ -371,13 +371,13 @@
         "bolt"
       ]
     },
-    "works": {
-      "label": "Works",
+    "work": {
+      "label": "Work",
       "title": "Explore the projects that interest you",
       "role": "",
       "description": "Explore interactive demos of my real-world projects and see their key ideas and results in action.",
       "stripeItems": [
-        "Works"
+        "Work"
       ],
       "accentLastWord": true,
       "terminalDot": true,

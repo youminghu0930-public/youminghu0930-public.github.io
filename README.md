@@ -60,7 +60,7 @@ Use `materials/draft.md` for rough thoughts and background. Rewritten presentati
 ## Pages
 
 - `/`: Home landing, reserved for future content.
-- `/works/`: Major project presentations.
+- `/work/`: Major project presentations.
 - `/#skills`: My skills section on Home. Old `/skills/` links redirect here.
 - `/contact/`: Contact placeholder.
 
@@ -68,7 +68,7 @@ Each route has its own static `index.html`, so direct links and refreshes work o
 
 ## Shared landing component
 
-`landing.js` owns the viewport-height landing, animated title, typing entrance, optional status/breadcrumbs, and bottom scrolling stripe for every route. `main.js` composes the shared header, landing, and page body. Edit `landings.home`, `landings.works`, or `landings.contact` in `materials/content.json` for each page's copy and stripe labels. Appearance and timing remain in `design/theme.json`. All pages share the landing dot and cursor effects.
+`landing.js` owns the viewport-height landing, animated title, typing entrance, optional status/breadcrumbs, and bottom scrolling stripe for every route. `main.js` composes the shared header, landing, and page body. Edit `landings.home`, `landings.work`, or `landings.contact` in `materials/content.json` for each page's copy and stripe labels. Appearance and timing remain in `design/theme.json`. All pages share the landing dot and cursor effects.
 
 ## Persistent navigation and mobile
 

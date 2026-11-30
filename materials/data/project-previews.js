@@ -13,18 +13,6 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     const copy=item.action.querySelector('.project-copy');
     item.action.classList.toggle('has-native-scroll-highlight',mobile.matches&&nativeScrollHighlight);
     if(mobile.matches&&nativeScrollHighlight){delete item.action.dataset.titleInk;for(const marker of item.action.querySelectorAll('.project-summary-highlight'))delete marker.dataset.markerInk;}
-    const text=item.action.querySelector('.project-title-text');
-    if(text.tagName!=='A'){
-      const link=document.createElement('a');link.className='project-title-text project-mobile-title-link';
-      link.textContent=item.name;link.href=item.open.href;link.target='_blank';link.rel='noopener noreferrer';
-      link.setAttribute('aria-label',`${item.name} — view project (opens in a new tab)`);text.replaceWith(link);
-
-    }
-    const titleLink=item.action.querySelector('.project-title-text');
-    if(item.action.classList.contains('is-writeup-selected')){
-      titleLink.href=item.open.href;
-      titleLink.setAttribute('aria-label',`${item.name} — view project (opens in a new tab)`);
-    }else{titleLink.removeAttribute('href');titleLink.removeAttribute('aria-label');}
     item.open.hidden=true;
     item.media.toggleAttribute('data-lenis-prevent',!mobile.matches);
     const frame=item.media.querySelector('iframe');
@@ -132,7 +120,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     // Build the fixed camera slots before the expansion reveals any media.
     // Playback still waits until the expansion has finished.
     if(expanded&&item.visible&&!item.player&&item.config?.views?.length)item.player=createBannerPreview(item.canvas,item.config);
-    if(item.visible&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
+    if(item.action.dataset.demoSlide!=='product'&&item.visible&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
       if(!item.player && item.config) {
         if(item.config.interactive) {
           const iframe=document.createElement('iframe');

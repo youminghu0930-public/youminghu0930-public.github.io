@@ -9,7 +9,7 @@ export function installPointerEffects(hero) {
   const canvas = hero?.querySelector('.hero-dots');
   const ctx = canvas?.getContext('2d');
   const stripe = hero?.parentElement?.querySelector('.landing-stripe');
-  const binaryBackground=Boolean(hero?.closest('.works-page'));
+  const binaryBackground=Boolean(hero?.closest('.work-page'));
   const mobileBinary=matchMedia('(max-width: 767px)');
   const binaryCells=new Map();
   let binaryFrame=0,binaryLastTime=0;
@@ -229,8 +229,6 @@ export function installPointerEffects(hero) {
     if (!(node instanceof Element)) return null;
     const ornament=node.closest('.hero-ornament')||node.closest('.landing-ornament-mover')?.querySelector('.hero-ornament');
     if(ornament)return ornament;
-    const projectTitle=node.closest('a.project-title-text');
-    if(projectTitle)return projectTitle.closest('.project-row-link')?.querySelector('.project-heading') || null;
     const marked = node.closest('[data-cursor-target]');
     const control = clickableAt(node) || node.closest('[role="scrollbar"]');
     // Skill headings frame the entire expandable card; links inside it frame themselves.
