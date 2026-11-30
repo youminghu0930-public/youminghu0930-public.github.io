@@ -80,7 +80,7 @@ function installScrollMotion(main) {
       const projectRow=item.node.matches('.project-row-link');
       // Desktop editorial rows move as a group so their internal gaps cannot drift.
       const inactiveProjectMotion=projectFragment&&(mobile.matches?projectRow:!projectRow);
-      if (media.matches||inactiveProjectMotion) {
+      if (media.matches||inactiveProjectMotion||item.node.closest('.projects.is-writeup-view')) {
         item.node.style.removeProperty('translate');
         item.node.style.removeProperty('opacity');
         item.offset = 0;
@@ -383,7 +383,12 @@ async function startApp() {
       cardHeading.append(element('h3', item.role));
       if(item.company){
         const company=element('p',undefined,'experience-company');
-        if(item.companyUrl)company.append(link(item.company,item.companyUrl,'experience-company-link'));else company.textContent=item.company;
+        const companyContent=item.companyUrl?link('',item.companyUrl,'experience-company-link'):company;
+        if(item.companyLogo){
+          const logo=element('img',undefined,'experience-company-logo');logo.src=item.companyLogo;logo.alt='';logo.width=24;logo.height=24;logo.loading='lazy';logo.decoding='async';companyContent.append(logo);
+        }
+        companyContent.append(document.createTextNode(item.company));
+        if(companyContent!==company)company.append(companyContent);
         copy.append(company);
       }
       copy.append(cardHeading);
@@ -419,7 +424,15 @@ async function startApp() {
       if(item.positionsStyle==='list'){
         const history=element('ul',undefined,'experience-practice-history');
         for(const position of item.positions || []){
-          const row=element('li');row.append(element('span',position.period),element('span',' — '),element('span',position.company,'experience-practice-name'));history.append(row);
+          const row=element('li');
+          const workplace=position.companyUrl?link('',position.companyUrl,'experience-practice-name experience-practice-link'):element('span',undefined,'experience-practice-name');
+          if(position.companyLogo){
+            const mark=element('span',undefined,'experience-practice-logo');
+            if(position.logoCrop)mark.dataset.crop=position.logoCrop;
+            const logo=element('img');logo.src=position.companyLogo;logo.alt='';logo.width=24;logo.height=24;logo.loading='lazy';logo.decoding='async';mark.append(logo);workplace.append(mark);
+          }
+          workplace.append(element('span',position.company));
+          row.append(element('span',position.period,'experience-practice-period'),element('span',' — ','experience-practice-separator'),workplace);history.append(row);
         }
         copy.append(history);
       }
@@ -600,6 +613,13 @@ async function startApp() {
       }
       summary.append(document.createTextNode(remainder));
       description.append(summary);
+      if(project.overviewIntro){
+        const overview=element('div',undefined,'project-overview-summary');
+        const details=element('p',undefined,'project-overview-function');
+        details.textContent=(project.overviewDetails||[]).join(' ');
+        overview.append(element('p',project.overviewIntro,'project-overview-intro'),details);
+        description.append(overview);
+      }
       copy.append(description);
       const tags = element('ul', undefined, 'project-tags');
       tags.setAttribute('aria-label', 'Technologies');
@@ -673,7 +693,10 @@ async function startApp() {
         smoothScroll.scrollTo(position.top, {immediate:true, force:true});
       } else window.scrollTo({...position, behavior:'instant'});
     }});
-    const stopProjectPreviews = route === 'works' ? installProjectPreviews(main, projects) : () => {};
+    const stopProjectPreviews = route === 'works' ? installProjectPreviews(main, projects, {setScrollPosition:top=>{
+      smoothScroll?.resize();
+      if(smoothScroll)smoothScroll.scrollTo(top,{immediate:true,force:true});else window.scrollTo({top,behavior:'instant'});
+    }}) : () => {};
     const stopScrollMotion = installScrollMotion(main);
     cleanup = () => { stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
     currentRoute = route;

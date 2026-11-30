@@ -52,9 +52,11 @@
     {
       "id": "golf-2d",
       "navigationTitle": "Golf-Swing-Analysis",
-      "title": "Smooth-Swing-Tracking",
+      "title": "Golf-Swing-Tracking",
       "productDemoUrl": "https://lnkd.in/p/gm5qnRRg",
       "summary": "Smooth, accurate joint and club tracking for real-world golf analysis.",
+      "overviewIntro": "AI-powered golf swing tracking.",
+      "overviewDetails": ["It tracks body joints and the club throughout a swing, producing smooth trajectories that make the motion easier to analyze."],
       "url": "https://youminghu0930-public.github.io/golf-swing-analysis-poc/",
       "linkLabel": "Explore 2D analysis →",
       "number": "01",
@@ -197,6 +199,8 @@
       "title": "Golf-True-3D",
       "productDemoUrl": "https://lnkd.in/p/gA8wCzfe",
       "summary": "Explore your golf swing in 3D, without complicated camera calibration.",
+      "overviewIntro": "Calibration-free 3D swing analysis.",
+      "overviewDetails": ["It reconstructs golf swings in 3D without camera calibration, allowing body angles to be measured beyond a flat camera view."],
       "url": "https://youminghu0930-public.github.io/golf-true-3d-product/",
       "linkLabel": "Explore True 3D →",
       "number": "02",
@@ -404,6 +408,7 @@
         "role": "AI Engineer / Team Lead",
         "company": "Ideas Lab Formosa",
         "companyUrl": "https://ideaslab.com/",
+        "companyLogo": "/materials/data/company-logos/ideaslab.png",
         "summary": "Building computer vision applications from research to iOS deployment, while leading a four-engineer AI team.",
         "highlightsLabel": "Key achievements",
         "highlightStyle": "list",
@@ -451,19 +456,28 @@
         "positions": [
           {
             "period": "Apr 2025 – Present · Part-time",
-            "company": "Farhugs Clinics"
+            "company": "FarHugs Mental Health Clinics",
+            "companyUrl": "https://clinic.farhugs.com/",
+            "companyLogo": "/materials/data/company-logos/farhugs.png"
           },
           {
             "period": "Feb 2023 – Jan 2025 · Part-time",
-            "company": "Cofit Clinic"
+            "company": "Cofit Weight Management Clinic",
+            "companyUrl": "https://clinic.cofit.me/en/",
+            "companyLogo": "/materials/data/company-logos/cofit.png"
           },
           {
             "period": "Aug 2019 – Feb 2022",
-            "company": "Dingxi ENT Clinic"
+            "company": "Dingxi ENT Clinic",
+            "companyUrl": "https://www.facebook.com/100063500753807/",
+            "companyLogo": "/materials/data/company-logos/dingxi.jpg",
+            "logoCrop": "dingxi"
           },
           {
             "period": "Dec 2018 – Mar 2019",
-            "company": "Zheng Sheng Pharmacy"
+            "company": "iHealth Zheng Sheng Pharmacy",
+            "companyUrl": "https://page.line.me/eqa8114r",
+            "companyLogo": "/materials/data/company-logos/ihealth.jpg"
           }
         ]
       }

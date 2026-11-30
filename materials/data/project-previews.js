@@ -1,8 +1,9 @@
+import { installWriteupView } from './project-writeup-view.js';
 import { createBannerPreview } from './banner-preview.js';
 import { installPreviewPanZoom } from './preview-pan-zoom.js';
 import { design } from '../../design-settings.js';
 
-export function installProjectPreviews(main, projects) {
+export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
   const controller=new AbortController();
   const {signal}=controller;
   const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`);
@@ -19,10 +20,16 @@ export function installProjectPreviews(main, projects) {
       link.setAttribute('aria-label',`${item.name} — view project (opens in a new tab)`);text.replaceWith(link);
 
     }
+    const titleLink=item.action.querySelector('.project-title-text');
+    if(item.action.classList.contains('is-writeup-selected')){
+      titleLink.href=item.open.href;
+      titleLink.setAttribute('aria-label',`${item.name} — view project (opens in a new tab)`);
+    }else{titleLink.removeAttribute('href');titleLink.removeAttribute('aria-label');}
     item.open.hidden=true;
     item.media.toggleAttribute('data-lenis-prevent',!mobile.matches);
     const frame=item.media.querySelector('iframe');
     if(frame){frame.tabIndex=mobile.matches?-1:0;frame.style.pointerEvents=mobile.matches||frame.dataset.ready!=='true'?'none':'';}
+    if(item.action.classList.contains('is-writeup-selected'))return;
     const heading=item.action.querySelector('.project-heading'),company=heading.querySelector('.project-company'),headingTitle=heading.querySelector('h2');
     company.hidden=true;
     item.editorial.hidden=mobile.matches;item.writeup.hidden=false;item.editorialActions.hidden=false;
@@ -34,12 +41,12 @@ export function installProjectPreviews(main, projects) {
       if(item.qa)item.writeupInner.append(item.qa);
       item.editorialActions.append(item.readToggle);
       item.action.append(item.editorialActions,item.writeup);
-      const demo=item.related.querySelector('.project-product-demo')||copy.querySelector('.project-product-demo');
-      if(demo)copy.insertBefore(demo,item.related);
+      const productActions=item.related.querySelector('.project-product-actions')||copy.querySelector('.project-product-actions');
+      if(productActions)copy.append(productActions);
 
       copy.append(item.open);
     }else{
-      const demo=copy.querySelector('.project-product-demo');if(demo)item.related.append(demo);
+      const productActions=item.related.querySelector('.project-product-actions')||copy.querySelector('.project-product-actions');if(productActions)copy.append(productActions);
       heading.insertBefore(company,headingTitle);
       item.editorial.prepend(heading,copy);
       item.action.insertBefore(item.wrapper,item.editorial);
@@ -310,8 +317,7 @@ export function installProjectPreviews(main, projects) {
       const editorial=action.querySelector('.project-editorial-copy');
       if(!mobile.matches&&editorial&&!editorial.hidden){
         const heading=action.querySelector('.project-heading'),title=heading.querySelector('h2');
-        const origin=editorial.getBoundingClientRect().top;
-        const previewTop=`${Math.round((title.getBoundingClientRect().top-origin)*100)/100}px`;
+        const previewTop='0px';
         if(action.style.getPropertyValue('--project-preview-title-top')!==previewTop)action.style.setProperty('--project-preview-title-top',previewTop);
         const previewHeight=action.querySelector('.project-preview-media').offsetHeight;
         const editorialHeight=`${Math.round((parseFloat(previewTop)+previewHeight)*100)/100}px`;
@@ -350,7 +356,13 @@ export function installProjectPreviews(main, projects) {
     const writeup=document.createElement('div');writeup.className='project-writeup';writeup.id=`${project.id}-writeup`;
     const writeupInner=document.createElement('div');writeupInner.className='project-writeup-inner';writeup.append(writeupInner);
     const related=document.createElement('section');related.className='project-related';
-    const relatedHeading=document.createElement('h3');relatedHeading.textContent='Related subprojects';related.append(relatedHeading);
+    const relatedHeading=document.createElement('h3');relatedHeading.textContent='Technology';related.append(relatedHeading);
+    const overviewTags=/true.*3d/i.test(project.title)
+      ?['Calibration-free 3D reconstruction','Triangulation','Time synchronization','Kinematic analysis']
+      :['Sports-specific pose estimation','Blurry object detection','Signal processing'];
+    const overviewTechnologies=document.createElement('ul');overviewTechnologies.className='project-overview-technologies';overviewTechnologies.setAttribute('aria-label','Technologies');
+    for(const tag of overviewTags){const chip=document.createElement('li');chip.textContent=tag;overviewTechnologies.append(chip);}
+    related.append(overviewTechnologies);
     const groups=new Map();
     for(const tag of project.tags || []){const url=project.technologyLinks?.[tag];if(!url)continue;if(!groups.has(url))groups.set(url,[]);groups.get(url).push(tag);}
     const names={
@@ -372,22 +384,27 @@ export function installProjectPreviews(main, projects) {
     }
     const demoUrl=project.productDemoUrl;
     const demo=document.createElement('a');demo.className='project-product-demo';demo.href=demoUrl;demo.target='_blank';demo.rel='noopener noreferrer';demo.textContent='Watch product demo ↗';if(demoUrl)related.append(demo);
+    const productActions=document.createElement('div');productActions.className='project-product-actions';
+    if(demoUrl)productActions.append(demo);
+    const readArticle=document.createElement('button');readArticle.type='button';readArticle.className='project-product-demo project-read-article';readArticle.textContent='Read the write-up';readArticle.setAttribute('aria-label',`Read the write-up for ${project.title}`);readArticle.setAttribute('aria-controls',writeup.id);readArticle.setAttribute('aria-expanded','false');productActions.append(readArticle);related.append(productActions);
     const technologies=action.querySelector('.project-technologies');
     if(groups.size)technologies.replaceWith(related);
 
     readToggle.setAttribute('aria-controls',writeup.id);action.append(editorial,writeup);
-    const item={action,wrapper,canvas,media,tools,inline,open,related,qa:inline.querySelector('.project-preview-qa'),trigger,title,headerObserver,setHeaderExpanded,name:project.title,panCleanup,config:project.banner,player:null,visible:false,expanded:false,editorial,editorialActions,writeup,writeupInner,readToggle,readLabel,writeupExpanded:false};
+    const item={productActions,readArticle,action,wrapper,canvas,media,tools,inline,open,related,qa:inline.querySelector('.project-preview-qa'),trigger,title,headerObserver,setHeaderExpanded,name:project.title,panCleanup,config:project.banner,player:null,visible:false,expanded:false,editorial,editorialActions,writeup,writeupInner,readToggle,readLabel,writeupExpanded:false};
     readToggle.addEventListener('click',()=>{resetMagnet();item.writeupExpanded=!item.writeupExpanded;updateWriteup(item,true);},{signal});
     items.push(item);arrangeProject(item);update(item);observer.observe(action);
     wrapper.addEventListener('transitionend',event=>{if(event.target===wrapper&&event.propertyName==='grid-template-rows')finishExpansion(item);},{signal});
     trigger.addEventListener('click',event=>{event.stopPropagation();if(item.expanded){setInfoOpen(false);resetMagnet();}item.expanded=!item.expanded;update(item);},{signal});
     title.addEventListener('click',event=>{event.stopPropagation();item.expanded=!item.expanded;setInfoOpen(false);resetMagnet();update(item);if(!item.expanded)trigger.focus({preventScroll:true});},{signal});
-    action.addEventListener('keydown',event=>{if(event.key==='Escape'&&!mobile.matches&&item.writeupExpanded){resetMagnet();item.writeupExpanded=false;updateWriteup(item,true);readToggle.focus({preventScroll:true});}},{signal});
+    action.addEventListener('keydown',event=>{if(event.key==='Escape'&&!mobile.matches&&item.writeupExpanded&&!item.action.classList.contains('is-writeup-selected')){resetMagnet();item.writeupExpanded=false;updateWriteup(item,true);readToggle.focus({preventScroll:true});}},{signal});
 
   }
+  const stopWriteupView=installWriteupView({main,items,signal,arrangeProject,updateWriteup,setScrollPosition});
   let rowLayoutFrame=0;
   const syncRowLayout=()=>{
     rowLayoutFrame=0;
+    if(main.querySelector('.projects.is-writeup-view'))return;
     const reference=items[0]?.action;if(!reference)return;
     const heading=reference.querySelector('.project-heading');
     const title=heading.querySelector('h2'),company=heading.querySelector('.project-company');
@@ -469,5 +486,5 @@ export function installProjectPreviews(main, projects) {
   const refresh=()=>{for(const item of items){arrangeProject(item);update(item);}scheduleRowLayout();scheduleCenterHighlight();};
   mobile.addEventListener('change',refresh,{signal});
   document.addEventListener('visibilitychange',refresh,{signal});
-  return ()=>{cancelAnimationFrame(centerFrame);centerObserver.disconnect();filterObserver.disconnect();cancelAnimationFrame(rowLayoutFrame);rowLayoutObserver.disconnect();observer.disconnect();controller.abort();for(const item of items){clearTimeout(item.expansionTimer);item.writeupAnimation?.cancel();item.player?.destroy();item.panCleanup();item.headerObserver.disconnect();item.wrapper.remove();item.tools.remove();item.trigger.remove();item.qa?.remove();item.open.remove();item.action.classList.remove('is-preview-expanded','is-center-highlighted','has-native-scroll-highlight');}};
+  return ()=>{stopWriteupView();cancelAnimationFrame(centerFrame);centerObserver.disconnect();filterObserver.disconnect();cancelAnimationFrame(rowLayoutFrame);rowLayoutObserver.disconnect();observer.disconnect();controller.abort();for(const item of items){clearTimeout(item.expansionTimer);item.writeupAnimation?.cancel();item.player?.destroy();item.panCleanup();item.headerObserver.disconnect();item.wrapper.remove();item.tools.remove();item.trigger.remove();item.qa?.remove();item.open.remove();item.action.classList.remove('is-preview-expanded','is-center-highlighted','has-native-scroll-highlight');}};
 }

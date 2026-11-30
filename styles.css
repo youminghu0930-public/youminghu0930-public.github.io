@@ -1940,3 +1940,163 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 .portfolio-shell .contact-page .landing .hero { min-height:0; }
 .portfolio-shell .contact-page .landing-content { flex:0 0 auto; width:100%; transform-origin:top left; }
 .portfolio-shell .contact-page .contact-content-panel { flex:none; }
+
+/* Product destinations share a compact row of theme pills. */
+.portfolio-shell .works-page .project-product-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px; pointer-events:auto; }
+.portfolio-shell .works-page .project-product-actions > .project-product-demo { display:inline-flex; align-items:center; width:fit-content; min-height:0; margin:0; padding:4px 12px; border:1px solid #eeeeee; border-radius:999px; background:transparent; color:#eeeeee; font-family:var(--font-mono,monospace); font-size:0.72rem; font-weight:700; line-height:1.5; text-decoration:none; box-shadow:none; cursor:pointer; pointer-events:auto; transition:background-color .24s,color .24s,border-color .24s; }
+.portfolio-shell .works-page .project-product-actions > .project-product-demo:hover,.portfolio-shell .works-page .project-product-actions > .project-product-demo:focus-visible { background:var(--accent); border-color:var(--accent); color:var(--button-text); }
+.project-writeup-back[hidden] { display:none!important; }
+/* Only the project list switches; page navigation, landing, and filters stay intact. */
+.portfolio-shell .works-page .projects.is-writeup-view { display:block; }
+.portfolio-shell .works-page .projects > .project[hidden] { display:none; }
+.portfolio-shell .works-page .projects.is-writeup-view .project { margin:0; }
+.portfolio-shell .works-page .projects.is-writeup-view .project-row-link.is-writeup-selected { display:grid; grid-template-columns:minmax(0,1fr); grid-template-areas:"back" "heading" "preview" "copy" "writeup"; grid-template-rows:auto auto auto auto auto; gap:28px; padding:24px 0 40px; min-height:0; height:auto; border:0; background:transparent; }
+.portfolio-shell .works-page .is-writeup-selected::after,.portfolio-shell .works-page .is-writeup-selected .project-heading::before { display:none; }
+.portfolio-shell .works-page .is-writeup-selected .project-heading { grid-area:heading; min-height:0; height:auto; padding:0; color:#eeeeee; }
+.portfolio-shell .works-page .is-writeup-selected .project-heading h2 { position:static; transform:none; margin:0; padding:0; }
+.portfolio-shell .works-page .is-writeup-selected .project-title-text { color:#eeeeee; -webkit-text-fill-color:currentColor; }
+.portfolio-shell .works-page .is-writeup-selected .project-preview-expansion { grid-area:preview; display:block; width:100%; max-width:none; margin:0; opacity:1; overflow:visible; }
+.portfolio-shell .works-page .is-writeup-selected .project-inline-preview { display:block; width:100%; max-width:none; }
+.portfolio-shell .works-page .is-writeup-selected .project-preview-media { width:100%; height:auto; min-height:0; max-height:none; aspect-ratio:16/9; }
+.portfolio-shell .works-page .is-writeup-selected .project-copy { grid-area:copy; display:flex; flex-direction:column; gap:20px; width:100%; height:auto; min-height:0; padding:0; }
+.portfolio-shell .works-page .is-writeup-selected .project-related { margin-top:12px; }
+.portfolio-shell .works-page .is-writeup-selected .project-writeup { grid-area:writeup; display:block; height:auto; opacity:1; min-height:0; width:100%; }
+.portfolio-shell .works-page .is-writeup-selected .project-writeup .project-preview-qa { width:100%; max-width:none; margin:0; }
+.portfolio-shell .works-page .is-writeup-selected .project-editorial-copy,.portfolio-shell .works-page .is-writeup-selected .project-editorial-actions,.portfolio-shell .works-page .is-writeup-selected .project-read-article { display:none; }
+.portfolio-shell .works-page .is-writeup-selected .project-summary-highlight { background:none; color:#eeeeee; -webkit-text-fill-color:currentColor; }
+.portfolio-shell .works-page .project-writeup-back { grid-area:back; display:inline-flex; justify-self:start; width:fit-content; margin:0; padding:8px 0; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--muted); font:inherit; font-size:14px; line-height:1.5; cursor:pointer; }
+.portfolio-shell .works-page .project-writeup-back:hover,.portfolio-shell .works-page .project-writeup-back:focus-visible { color:var(--accent); background:transparent; }
+@media(max-width:1000px) {
+ .portfolio-shell .works-page .project-copy > .project-product-actions { margin-top:12px; }
+ .portfolio-shell .works-page .projects.is-writeup-view .project-row-link.is-writeup-selected { gap:20px; }
+}
+
+/* Focused write-ups begin beneath the unchanged global navigation. */
+.portfolio-shell .works-page.is-project-focused > .landing { display:none; }
+.portfolio-shell .works-page.is-project-focused #projects { margin-top:0; padding-top:96px; }
+@media(max-width:1000px) {
+ .portfolio-shell .works-page.is-project-focused #projects { padding-top:104px; }
+}
+
+/* Match the reference’s contained desktop write-up width. */
+.portfolio-shell .works-page .projects.is-writeup-view .project-row-link.is-writeup-selected { width:100%; max-width:1040px; margin-inline:auto; }
+
+/* Simplify only the overview; the focused write-up retains its existing content. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-preview-tools,
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-editorial-actions,
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-writeup,
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-product-actions > a.project-product-demo { display:none; }
+@media(max-width:1000px) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-inline-preview { grid-template-rows:auto; }
+}
+
+/* Overview uses plain titles and one compact, non-interactive technology list. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-title-text::after { display:none; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-title-text { cursor:default; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-related-row { display:none; }
+.project-overview-technologies { display:flex; flex-wrap:wrap; gap:7px 8px; margin:10px 0 0; padding:0; list-style:none; }
+.portfolio-shell .works-page .project-overview-technologies > li { margin:0; padding:4px 12px; border:1px solid rgb(160 160 160 / 35%); border-radius:999px; background:transparent; color:var(--muted); font-family:var(--font-mono,monospace); font-size:0.72rem; font-weight:400; line-height:1.5; cursor:default; }
+.portfolio-shell .works-page .projects.is-writeup-view .project-overview-technologies { display:none; }
+@media(min-width:calc(1000px + 1px)) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy .project-related { margin-top:8px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy > .project-product-actions { margin-top:auto; padding-top:12px; }
+}
+
+@media(min-width:calc(1000px + 1px)) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-preview-expansion { display:flex; align-self:stretch; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-inline-preview { display:flex; flex-direction:column; flex:1; align-self:stretch; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-preview-media { flex:1; min-height:0; align-self:stretch; }
+}
+
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-related > h3 { display:none; }
+
+/* Overview cards replace the old horizontal row dividers. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) { display:grid; grid-template-columns:minmax(0,1fr); gap:28px; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) > .project { border:0; border-radius:20px; background:rgb(255 255 255 / 2%); }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { border:0; border-radius:inherit; isolation:isolate; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link::after { border-radius:inherit; }
+@media(max-width:1000px) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) { gap:20px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) > .project { border-radius:16px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { padding-inline:16px; }
+}
+
+/* One spacing system for the overview card, independent of the old row insets. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { padding:24px; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy .project-related { margin:0; padding:0; border:0; }
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-overview-technologies { margin:0; }
+@media(min-width:calc(1000px + 1px)) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { column-gap:clamp(28px,3.3vw,48px); }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-preview-expansion { margin:0; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-editorial-copy { gap:16px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-heading { padding:10px 12px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy { padding:0 12px; gap:16px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy > .project-product-actions { margin-top:auto; padding-top:8px; }
+}
+@media(max-width:1000px) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { padding:20px; row-gap:20px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-heading { padding:10px 0; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy { padding:0; gap:16px; }
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-copy > .project-product-actions { margin-top:0; }
+}
+
+@media(max-width:1000px) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link,
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link.is-preview-expanded { grid-template-areas:"heading" "preview" "copy"; grid-template-rows:auto auto auto; }
+}
+
+/* Overview copy answers what it is, then what it does, without extra headings. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-description > .project-summary { display:none; }
+.project-overview-summary { display:flex; flex-direction:column; gap:8px; font-size:1rem; line-height:1.5; }
+.portfolio-shell .works-page .project-overview-summary p { margin:0; font-size:inherit; line-height:inherit; }
+.project-overview-intro { color:#eeeeee; font-weight:500; }
+.project-overview-function { color:var(--muted); font-weight:400; }
+.project-overview-function > span { display:block; }
+.portfolio-shell .works-page .projects.is-writeup-view .project-overview-summary { display:none; }
+
+/* Reference-scale overview: approximately 1,040px of content inside card padding. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) { width:100%; max-width:1088px; margin-inline:auto; }
+@media(min-width:calc(1000px + 1px)) {
+ .portfolio-shell .works-page .projects:not(.is-writeup-view) .project-row-link { grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:40px; }
+}
+
+/* A clearer overview action without changing its bottom alignment. */
+.portfolio-shell .works-page .projects:not(.is-writeup-view) .project-product-actions > .project-read-article { min-height:44px; padding:10px 20px; font-size:14px; line-height:1.5; }
+
+.portfolio-shell .works-page .project-overview-technologies > li { transition:color .24s,border-color .24s; }
+@media(hover:hover) {
+ .portfolio-shell .works-page .project-overview-technologies > li:hover { color:var(--accent); border-color:var(--accent); background:transparent; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .portfolio-shell .works-page .project-overview-technologies > li { transition:none; }
+}
+
+/* Company identity stays a single linked line above the role. */
+.portfolio-shell .experience-company a.experience-company-link { display:inline-flex; align-items:center; gap:8px; vertical-align:middle; }
+.experience-company-logo { display:block; flex:none; width:24px; height:24px; object-fit:contain; }
+
+/* Compact dated pharmacy workplaces with linked official brand marks. */
+.experience-practice-history > li { display:grid; grid-template-columns:minmax(0,260px) auto minmax(0,1fr); gap:8px; align-items:center; }
+.experience-practice-period { color:var(--muted); font-size:.9em; }
+.portfolio-shell a.experience-practice-link { display:inline-flex; align-items:center; justify-self:start; gap:8px; width:fit-content; max-width:100%; margin:0; padding:0; border:0; border-radius:0; background:transparent; color:#eeeeee; font:inherit; line-height:1.5; text-decoration:none; cursor:pointer; transition:color .2s; }
+.portfolio-shell a.experience-practice-link:hover,.portfolio-shell a.experience-practice-link:focus-visible { color:var(--accent); background:transparent; }
+.experience-practice-logo { position:relative; display:inline-flex; width:24px; height:24px; flex:none; align-items:center; justify-content:center; overflow:hidden; }
+.experience-practice-logo > img { display:block; width:24px; height:24px; object-fit:contain; }
+/* Display the elephant mark within the clinic's official profile artwork. */
+.experience-practice-logo[data-crop="dingxi"] { clip-path:inset(3.5px 0); }
+.experience-practice-logo[data-crop="dingxi"] > img { position:absolute; width:55.75px; height:55.75px; max-width:none; left:-16.26px; top:-4.63px; }
+@media(max-width:1000px) {
+ .experience-practice-history > li { grid-template-columns:minmax(0,1fr); gap:4px; }
+ .experience-practice-history > li + li { margin-top:14px; }
+ .experience-practice-separator { display:none; }
+}
+
+/* Rounded logo patches with breathing room around the FarHugs mark. */
+.experience-practice-logo { border-radius:5px; }
+.experience-practice-logo:has(> img[src$="/farhugs.png"]) { background:#fff; }
+.experience-practice-logo > img[src$="/farhugs.png"] { width:18px; height:18px; }
+.experience-practice-logo[data-crop="dingxi"] { clip-path:inset(3.5px 0 round 4px); }
+
+/* Square ENT patch; the original elephant crop remains centered inside it. */
+.experience-practice-logo[data-crop="dingxi"] { background:#fff; clip-path:none; }
+.experience-practice-logo[data-crop="dingxi"]::after { content:""; position:absolute; inset:0; border-top:3.5px solid #fff; border-bottom:3.5px solid #fff; pointer-events:none; }

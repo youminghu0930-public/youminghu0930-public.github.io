@@ -1,0 +1,8 @@
+# Company logos
+
+- `ideaslab.png`: Official IdeasLab square brand mark, retrieved from the icon linked by https://ideaslab.com/ on 2026-11-30. Source: https://i0.wp.com/ideaslab.com/wp-content/uploads/2024/11/cropped-cropped-ideaslab_logo3-1.png?fit=192%2C192&ssl=1. Used to identify the employer beside its linked name; original colors preserved.
+
+- `farhugs.png`: Official FarHugs Clinic icon, linked by https://clinic.farhugs.com/. Asset: https://farhugs-web-assets.farhugs.net/public/favicon/farhugs-clinic/apple-touch-icon-180x180.png. Clinic specialty verified at https://clinic.farhugs.com/about. Retrieved 2026-11-30.
+- `cofit.png`: Official Cofit clinic icon, https://clinic.cofit.me/apple-touch-icon.png. Clinic specialty verified at https://clinic.cofit.me/en/. Retrieved 2026-11-30.
+- `dingxi.jpg`: Original profile artwork from the clinic's official Facebook page https://www.facebook.com/100063500753807/. CSS displays its elephant brand mark, excluding the surrounding announcement and QR code; original raster unchanged. Official page is also listed in New Taipei City's clinic directory: https://www.sanzhi.ntpc.gov.tw/uploaddowndoc?file=news%2F202205241013250.pdf. Employer identity confirmed by user. Retrieved 2026-11-30.
+- `ihealth.jpg`: Actual profile photo linked by the iHealth 政昇處方藥局 LINE Official Account, https://page.line.me/eqa8114r. Asset: https://profile.line-scdn.net/0m01d1cb6272513b98e340241a8953039006408c1e1aac/preview. Employer identity confirmed by user. The legacy www.ihealth.com.tw domain did not resolve; link uses official LINE instead. Retrieved 2026-11-30.
