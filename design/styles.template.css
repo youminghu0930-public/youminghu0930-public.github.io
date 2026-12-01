@@ -2484,3 +2484,6 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Focused pages never inherit the overview's scroll-driven card surface. */
 .portfolio-shell .work-page .projects.is-writeup-view .project-row-link.is-writeup-selected { animation:none; background:transparent; }
+
+/* Scroll restoration owns anchoring while overview/focus surfaces are hidden. */
+.portfolio-shell > main.work-page.is-project-switching { overflow-anchor:none; }

@@ -109,7 +109,11 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   animation?.cancel();navAnimation?.cancel();
   const navSurface=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches?navigationControls.find(control=>control!==nav):nav;
   if(navSurface)navAnimation=navSurface.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:out?220:440,easing:'ease-in-out',fill:'both'});
-  animation=main.animate(out?[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(32px)'}]:[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:out?300:440,easing:out?'cubic-bezier(.4,0,1,1)':'cubic-bezier(.2,.7,.25,1)',fill:'both'});
+  const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches;
+  // Translating the complete mobile document changes sticky and scroll-timeline
+  // geometry while the overview is being restored. Crossfade a stable surface.
+  const frames=mobile?(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}]):(out?[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(32px)'}]:[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}]);
+  animation=main.animate(frames,{duration:out?300:440,easing:out?'cubic-bezier(.4,0,1,1)':'cubic-bezier(.2,.7,.25,1)',fill:'both'});
   await animation.finished.catch(()=>{});
  }
  function restore(){
@@ -183,7 +187,12 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   }
   // The outgoing state stays fully transparent until the new layout is measured.
   main.dispatchEvent(new Event('project-content-change'));
-  await new Promise(resolve=>requestAnimationFrame(resolve));if(disposed)return;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));if(disposed)return;
+  if(returning){
+   // Row observers and mobile view timelines must see their final layout first.
+   scrollTo(snapshot.scroll);
+   await new Promise(resolve=>requestAnimationFrame(resolve));if(disposed)return;
+  }
   if(item){
    const heading=item.action.querySelector('.project-heading');
    focusedOrnaments?.destroy();focusedOrnaments=installOrnamentScene({hero:heading,createOrnament,kinds:['star','bolt'],design,textAnchor:true});
