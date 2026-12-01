@@ -55,6 +55,11 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   scrollFrame=0;if(!selected||disposed)return;
   focusedFilm?.update();
   const height=window.visualViewport?.height||innerHeight;
+  const mobileApproach=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches;
+  const approachFlow=mobileApproach?selected.action.querySelector('.project-approach-flow'):null;
+  const approachHeading=approachFlow?.parentElement.querySelector(':scope > h3');
+  const approachEdge=approachHeading?approachHeading.getBoundingClientRect().bottom+12:0;
+  const approachMask=approachFlow?approachEdge-approachFlow.getBoundingClientRect().top:0;
   if(sectionLinks.length){
    let active=sectionLinks[0];
    for(const entry of sectionLinks)if(entry.section.getBoundingClientRect().top<=height*.5)active=entry;
@@ -79,6 +84,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    const bottom=Math.max(...bounds.map(rect=>rect.bottom));
    return {selector,nodes,top,bottom};
   });
+  if(approachFlow)approachFlow.style.setProperty('--approach-mask-edge',`${approachMask}px`);
   for(const {selector,nodes,top,bottom} of measurements){
    if(selector==='.project-overview-summary'){
     const distance=Math.abs((top+bottom)/2-height/2);
@@ -86,7 +92,8 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
     nodes.forEach(node=>node.style.setProperty('--focus-introduction-white',`${highlight*100}%`));
    }
    const entering=ease(clamp((height*.95-top)/(height*.35)));
-   const leaving=ease(clamp(bottom/(height*.5)));
+   const exitEdge=selector==='.project-approach-content'&&mobileApproach?approachEdge:0;
+   const leaving=ease(clamp((bottom-exitEdge)/Math.max(1,height*.5-exitEdge)));
    const opacity=reduced.matches?1:entering*leaving;
    const shift=reduced.matches?0:(1-entering)*24-(1-leaving)*24;
    for(const node of nodes){

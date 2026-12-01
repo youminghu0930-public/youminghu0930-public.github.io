@@ -2467,9 +2467,10 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Mobile focus uses compact sections and a shared navigation baseline. */
 @media(max-width:{{mobileBreakpoint}}) {
- .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back { position:fixed; top:20px; left:{{MainHeaderDataExpandedFalseMainMarginInline}}; height:44px; padding:0; display:flex; align-items:center; }
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back { position:fixed; top:20px; left:{{MainHeaderDataExpandedFalseMainMarginInline}}; height:44px; padding:0; display:flex; align-items:center; font-size:{{MobileMenuLabelSize}}; }
  .portfolio-shell:has(> main.is-project-focused) > .navigation-toggle { top:20px; min-height:44px; height:44px; padding-block:0; }
- .portfolio-shell .project-detail-draft > h3 { position:static; margin:0 0 24px; padding:0; background:none; }
+ .portfolio-shell .project-detail-draft > h3 { position:sticky; top:76px; z-index:2; margin:0; padding:12px 0; background:none; }
+ .project-approach-flow { -webkit-mask-image:linear-gradient(to bottom,transparent var(--approach-mask-edge,-72px),#000 calc(var(--approach-mask-edge,-72px) + 64px)); mask-image:linear-gradient(to bottom,transparent var(--approach-mask-edge,-72px),#000 calc(var(--approach-mask-edge,-72px) + 64px)); }
  .project-approach-section { min-height:0; padding:32px 0 56px; }
  .portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:78svh; padding:40px 0; }
  .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { min-height:78svh; padding:32px 0; margin-bottom:32px; }
@@ -2478,3 +2479,6 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Keep the footer control and its corner cursor comfortably inside the viewport. */
 .portfolio-shell .portfolio-footer > .text-action { display:inline-flex; align-items:center; min-height:44px; margin:0 12px 0 0; padding:8px 12px; box-sizing:border-box; }
+
+/* Focused pages never inherit the overview's scroll-driven card surface. */
+.portfolio-shell .work-page .projects.is-writeup-view .project-row-link.is-writeup-selected { animation:none; background:transparent; }

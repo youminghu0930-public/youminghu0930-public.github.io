@@ -11,7 +11,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
   const items=[];
   function arrangeProject(item){
     const copy=item.action.querySelector('.project-copy');
-    item.action.classList.toggle('has-native-scroll-highlight',mobile.matches&&nativeScrollHighlight);
+    item.action.classList.toggle('has-native-scroll-highlight',mobile.matches&&nativeScrollHighlight&&!item.action.classList.contains('is-writeup-selected'));
     if(mobile.matches&&nativeScrollHighlight){delete item.action.dataset.titleInk;for(const marker of item.action.querySelectorAll('.project-summary-highlight'))delete marker.dataset.markerInk;}
     item.open.hidden=true;
     item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&!['product','snapshot'].includes(item.action.dataset.demoSlide));
@@ -441,6 +441,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     const viewport=window.visualViewport;
     const top=viewport?.offsetTop || 0,height=viewport?.height || innerHeight;
     for(const item of items){
+      if(item.action.classList.contains('is-writeup-selected')){item.action.classList.remove('is-center-highlighted','has-native-scroll-highlight');continue;}
       let progress=0;
       const bounds=item.action.getBoundingClientRect();
       const title=item.action.querySelector('h2').getBoundingClientRect();
