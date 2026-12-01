@@ -27,7 +27,9 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    const word=document.createElement('span');word.className='menu-word';word.setAttribute('aria-hidden','true');
    Array.from(label).forEach((character,i)=>{const letter=document.createElement('span');letter.className='menu-letter';letter.textContent=character;letter.style.setProperty('--letter-index',i);word.append(letter);});link.append(word);
    link.addEventListener('click',event=>{
-    event.preventDefault();
+    event.preventDefault();event.stopPropagation();
+    if(matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches&&header.dataset.expanded==='true')navigationControls.find(control=>control!==nav)?.click();
+    // This target has custom centering; do not also run Lenis anchor scrolling.
     requestAnimationFrame(()=>{
      if(!selected)return;
      const rect=section.getBoundingClientRect();
@@ -66,8 +68,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   ];
   const clamp=value=>Math.max(0,Math.min(1,value));
   const ease=value=>value*value*(3-2*value);
-  for(const [section,selector] of sections){
-   if(!section)continue;
+  const measurements=sections.filter(([section])=>section).map(([section,selector])=>{
    const nodes=[...section.querySelectorAll(selector)];
    const bounds=nodes.map(node=>{
     const rect=node.getBoundingClientRect();
@@ -76,6 +77,9 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    });
    const top=Math.min(...bounds.map(rect=>rect.top));
    const bottom=Math.max(...bounds.map(rect=>rect.bottom));
+   return {selector,nodes,top,bottom};
+  });
+  for(const {selector,nodes,top,bottom} of measurements){
    if(selector==='.project-overview-summary'){
     const distance=Math.abs((top+bottom)/2-height/2);
     const highlight=reduced.matches?1:ease(clamp((height*.22-distance)/(height*.14)));

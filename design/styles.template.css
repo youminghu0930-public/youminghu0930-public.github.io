@@ -2136,10 +2136,10 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 .portfolio-shell > header > nav { margin-left:auto; }
 
 /* Smoothly exchange regular navigation for the focus back action. */
-.portfolio-shell > header > nav { transition:{{NavBackdropTransition}},opacity 280ms ease,transform 280ms ease,visibility 0s linear; }
-.portfolio-shell > .navigation-toggle { transition:opacity 280ms ease,translate 280ms ease,visibility 0s linear; }
+.portfolio-shell > header > nav { transition:{{NavBackdropTransition}}; }
+.portfolio-shell > .navigation-toggle { transition:color 160ms ease; }
 .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:not([hidden]) { animation:focus-back-arrive 280ms ease both; }
-@keyframes focus-back-arrive { from { opacity:0; translate:0 -6px; } to { opacity:1; translate:0 0; } }
+@keyframes focus-back-arrive { from { opacity:0; } to { opacity:1; } }
 .portfolio-shell .work-page.is-project-focused #projects { padding-top:88px; }
 @media(max-width:{{mobileBreakpoint}}) {
  .portfolio-shell .work-page.is-project-focused #projects { padding-top:92px; }
@@ -2401,10 +2401,6 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 .project-detail-sections { margin-top:40px; }
 .project-detail-section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:32px; padding:28px 0; border-top:1px solid var(--border); }
 .portfolio-shell .project-detail-section h4 { margin:0; align-self:start; color:{{HeadingColor}}; font-size:18px; line-height:1.5; font-weight:600; }
-.portfolio-shell .work-page .is-writeup-selected > .project-detail-backup { grid-area:writeup; width:100%; margin:0 0 64px; padding-top:24px; border-top:1px solid var(--border); }
-.project-detail-backup > summary { width:fit-content; color:var(--muted); font-size:14px; line-height:1.5; cursor:pointer; }
-.project-detail-backup > summary:hover { color:{{HeadingColor}}; }
-.project-detail-backup[open] > summary { margin-bottom:32px; }
 @media(max-width:{{mobileBreakpoint}}) {
  .project-detail-section { grid-template-columns:minmax(0,1fr); gap:12px; padding:24px 0; }
  .project-detail-sections { margin-top:28px; }
@@ -2468,3 +2464,17 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
  .portfolio-shell .project-approach-section:has(.project-approach-cards) .project-approach-card h5 { margin-bottom:8px; font-size:22px; }
  .portfolio-shell .project-detail-draft .project-approach-section:has(.project-approach-cards) .project-approach-card p { font-size:14px; line-height:1.45; }
 }
+
+/* Mobile focus uses compact sections and a shared navigation baseline. */
+@media(max-width:{{mobileBreakpoint}}) {
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back { position:fixed; top:20px; left:{{MainHeaderDataExpandedFalseMainMarginInline}}; height:44px; padding:0; display:flex; align-items:center; }
+ .portfolio-shell:has(> main.is-project-focused) > .navigation-toggle { top:20px; min-height:44px; height:44px; padding-block:0; }
+ .portfolio-shell .project-detail-draft > h3 { position:static; margin:0 0 24px; padding:0; background:none; }
+ .project-approach-section { min-height:0; padding:32px 0 56px; }
+ .portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:78svh; padding:40px 0; }
+ .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { min-height:78svh; padding:32px 0; margin-bottom:32px; }
+ .portfolio-shell .has-native-scroll-highlight .project-heading .project-title-text { --project-native-ink-cut:clamp(0px,calc(var(--project-scroll-progress)*(var(--project-heading-height) + 8px) - var(--project-title-offset)),calc(var(--project-title-height) + 8px)); padding-bottom:.12em; margin-bottom:-.12em; }
+}
+
+/* Keep the footer control and its corner cursor comfortably inside the viewport. */
+.portfolio-shell .portfolio-footer > .text-action { display:inline-flex; align-items:center; min-height:44px; margin:0 12px 0 0; padding:8px 12px; box-sizing:border-box; }

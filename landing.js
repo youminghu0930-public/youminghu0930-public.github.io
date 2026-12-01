@@ -153,7 +153,7 @@ function installPageEntrance(hero, header, stripe = null, {animateHeader = true}
   prepare(hero.querySelector('.local-status time'), settings.typeLocationDelay);
   const title = hero.querySelector('.eyebrow');
   const paragraph = hero.querySelector('.intro, .section-intro');
-  const sharedDuration = Array.from(title?.textContent || hero.querySelector('h1')?.textContent || '').length * settings.typeCharacterMs;
+  const sharedDuration = Math.min(520, Array.from(title?.textContent || hero.querySelector('h1')?.textContent || '').length * settings.typeCharacterMs);
   prepare(title, settings.heroTypingDelay, Infinity, sharedDuration);
   prepare(paragraph, settings.heroTypingDelay, Infinity, sharedDuration, true);
   function finish(job) {
@@ -188,11 +188,12 @@ function installPageEntrance(hero, header, stripe = null, {animateHeader = true}
   function complete() { cancelAnimationFrame(frame); jobs.filter(job => !job.done).forEach(finish); }
   motion.addEventListener('change', event => { if (event.matches) complete(); }, {signal:controller.signal});
   window.addEventListener('pagehide', complete, {once:true, signal:controller.signal});
-  if (animateHeader) header.querySelectorAll('nav a').forEach((item, index) => {
-    item.style.setProperty('--item-index', index);
-    item.classList.add('nav-entrance');
-  });
-  if (animateHeader) header.querySelector('.header-identity').classList.add('identity-entrance');
+  // A one-shot animation cannot replay when focused navigation restores its links.
+  if (animateHeader) {
+    const surface=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches
+      ? header.parentElement.querySelector(':scope > .navigation-toggle') : header.querySelector('nav');
+    if(surface)ornamentEntrances.push(surface.animate([{opacity:0},{opacity:1}],{duration:500,easing:'ease-out'}));
+  }
   stripe?.classList.add('stripe-entrance');
   prepare(hero.querySelector('.section-number'), settings.typeStatusDelay);
   hero.querySelector('.landing-actions')?.classList.add('actions-entrance');

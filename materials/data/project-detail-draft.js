@@ -1,4 +1,4 @@
-// Three scrolling approach sections, with the previous details retained below.
+// Three scrolling approach sections; overview nodes are stored off-screen while focused.
 export function installProjectDetailDraft(item){
  const content=item.focusedDetails;if(!content)return null;
  const make=(tag,text,className)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(className)node.className=className;return node;};
@@ -27,7 +27,7 @@ export function installProjectDetailDraft(item){
   row.append(body);flow.append(row);
  }
  draft.append(heading,flow);
- const backup=make('details',null,'project-detail-backup');backup.append(make('summary','Previous details — preserved for comparison'));
+ const backup=make('div');backup.hidden=true;backup.inert=true;
  let copy=null;
- return {enter(){copy=item.action.querySelector('.project-copy');backup.open=false;backup.append(copy,item.writeup);item.action.append(draft,backup);},leave(){if(copy&&backup.isConnected)item.action.append(copy,item.writeup);draft.remove();backup.remove();},destroy(){this.leave();}};
+ return {enter(){copy=item.action.querySelector('.project-copy');backup.append(copy,item.writeup);item.action.append(draft,backup);},leave(){if(copy&&backup.isConnected)item.action.append(copy,item.writeup);draft.remove();backup.remove();},destroy(){this.leave();}};
 }

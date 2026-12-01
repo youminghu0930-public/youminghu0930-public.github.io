@@ -43,6 +43,12 @@ function installScrollMotion(main) {
   const ease = value => value * value * (3 - 2 * value);
   function draw(time) {
     frame = 0;
+    // Focused sections have their own motion controller; avoid measuring the
+    // entire overview tree on every scroll frame while it is inactive.
+    if(main.classList.contains('is-project-focused')){
+      for(const item of items)if(item.initialized){item.node.style.removeProperty('translate');item.node.style.removeProperty('opacity');item.offset=0;item.opacity=1;item.initialized=false;}
+      lastTime=0;return;
+    }
     const delta = lastTime ? Math.min(64, Math.max(1, time - lastTime)) : 16.67;
     lastTime = time;
     const blend = 1 - Math.exp(-delta / settings.scrollMotionResponseMs);
@@ -299,8 +305,8 @@ async function startApp() {
         });
         data.deltaY=magneticScrollDelta(data.deltaY,smoothScroll.targetScroll,centers,height);
       },
-      // Accordion expansion changes the scroll limit on every animation frame.
-      naiveDimensions: true,
+      // Let ResizeObserver track content size instead of reading it on every frame.
+      naiveDimensions: false,
       syncTouch: false,
       lerp: design.effects.scrollLerp,
       wheelMultiplier: design.effects.scrollWheelMultiplier,
@@ -695,7 +701,22 @@ async function startApp() {
   }
 
   const footer = element('div', undefined, 'portfolio-footer');
-  footer.append(link(page.footerLinkLabel, '#about', 'text-action'));
+  const topLink=link(page.footerLinkLabel, '#about', 'text-action');
+  topLink.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();
+    const finish=()=>main.dispatchEvent(new CustomEvent('page-scroll-navigation',{detail:{active:false}}));
+    main.dispatchEvent(new CustomEvent('page-scroll-navigation',{detail:{active:true}}));
+    if(smoothScroll){
+      // Synchronize after accordion resizing or native scrolling before targeting zero.
+      smoothScroll.resize();
+      const duration=Math.min(2.8,.9+scrollY/5000);
+      // Zero velocity and acceleration at both ends, including long focused pages.
+      const easing=t=>t*t*t*(10+t*(-15+6*t));
+      smoothScroll.scrollTo(0,{duration,easing,onComplete:finish});
+      if(scrollY<1)finish();
+    }else{window.scrollTo({top:0,behavior:'instant'});finish();}
+  });
+  footer.append(topLink);
   main.append(footer);
 
     const old = app.querySelector('main');
@@ -714,15 +735,13 @@ async function startApp() {
       smoothScroll?.resize();
       if(smoothScroll)smoothScroll.scrollTo(top,{immediate:true,force:true});else window.scrollTo({top,behavior:'instant'});
     }}) : () => {};
-    const updateProjectMomentum=()=>{if(smoothScroll)smoothScroll.options.lerp=main.classList.contains('is-project-focused') ? .09 : design.effects.scrollLerp;};
     const navigateProjectSection=event=>{
       if(smoothScroll)smoothScroll.scrollTo(event.detail.top,{duration:1.1,lerp:undefined,easing:t=>1-Math.pow(1-t,3)});
       else window.scrollTo({top:event.detail.top,behavior:'instant'});
     };
     main.addEventListener('project-section-navigate',navigateProjectSection);
-    main.addEventListener('project-content-change',updateProjectMomentum);
     const stopScrollMotion = installScrollMotion(main);
-    cleanup = () => { main.removeEventListener('project-content-change',updateProjectMomentum);main.removeEventListener('project-section-navigate',navigateProjectSection);if(smoothScroll)smoothScroll.options.lerp=design.effects.scrollLerp;stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
+    cleanup = () => { main.removeEventListener('project-section-navigate',navigateProjectSection);stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
     currentRoute = route;
     updateScrollbar();
     menu.close();
@@ -747,6 +766,7 @@ async function startApp() {
     const route=routeFromPath(pathname);
     if(route===currentRoute){cancelPageExit();menu.close();return;}
     const request=++routeRequest;
+    menu.close();
     if(!pendingExit){
       const main=app.querySelector('main');
       const wasInert=main.inert;

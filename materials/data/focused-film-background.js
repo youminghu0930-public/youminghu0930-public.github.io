@@ -12,7 +12,6 @@ export function installFocusedFilmBackground(main,item){
  const ease=value=>value*value*(3-2*value);
  function playback(){const wanted=visible&&!document.hidden;if(wanted===playing)return;playing=wanted;if(wanted)player.play();else player.pause();}
  function update(){
-  root.style.setProperty('--film-content-width',`${main.getBoundingClientRect().width}px`);
   const intro=item.action.querySelector(':scope > .project-description');if(!intro)return;
   const height=window.visualViewport?.height||innerHeight,rect=intro.getBoundingClientRect();
   const opacity=ease(clamp(rect.bottom/(height*.65)));

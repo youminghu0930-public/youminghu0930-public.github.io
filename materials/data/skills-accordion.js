@@ -14,6 +14,15 @@ export function installSkillsAccordion(root, {setScrollPosition} = {}) {
   let expandTimer;
   let cooldownTimer;
   let disposed = false;
+  let navigating = false;
+  root.addEventListener('page-scroll-navigation',event=>{
+    navigating=event.detail.active;
+    if(!navigating)return;
+    clearTimeout(closeTimer);clearTimeout(expandTimer);
+    expansionScroll.cancel();setHovered(null);
+  },{signal});
+  const resumeHover=()=>{navigating=false;};
+  for(const type of ['wheel','touchstart','pointerdown','keydown'])window.addEventListener(type,resumeHover,{passive:true,signal});
   const supportsHover = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   function updateMarqueeSpeed() {
     if (disposed) return;
@@ -91,14 +100,14 @@ export function installSkillsAccordion(root, {setScrollPosition} = {}) {
   for (const row of rows) {
     const toggle = row.querySelector('.skills-toggle');
     row.addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || !supportsHover()) return;
+      if (navigating || event.pointerType !== 'mouse' || !supportsHover()) return;
       if (expansionScroll.ignoreShiftedBoundary()) return;
       clearTimeout(closeTimer);
       setHovered(row);
       expandHovered();
     }, {signal});
     row.addEventListener('pointerleave', event => {
-      if (event.pointerType !== 'mouse' || !supportsHover()) return;
+      if (navigating || event.pointerType !== 'mouse' || !supportsHover()) return;
       if (expansionScroll.ignoreShiftedBoundary()) return;
       if (dismissedRow === row) dismissedRow = null;
       if (hoveredRow === row) {

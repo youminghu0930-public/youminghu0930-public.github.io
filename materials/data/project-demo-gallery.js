@@ -141,5 +141,5 @@ export function installDemoGallery(item,navigation,{signal}){
  next.addEventListener('click',()=>show((index+1)%total),{signal});
  document.addEventListener('visibilitychange',playback,{signal});
  show(0);
- return {enter(){active=true;activeVideo=0;show(0);fitHeading();},leave(){active=false;show(0);},destroy(){active=false;subtitleRevision++;subtitleAnimation?.cancel();headingObserver.disconnect();for(const animation of overlayAnimations.values())animation.cancel();specialties?.destroy();explanation.remove();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();heading.remove();}};
+ return {enter(){active=true;activeVideo=0;show(0);fitHeading();},leave(){active=false;show(0);item.action.dataset.demoSlide='original';},destroy(){active=false;subtitleRevision++;subtitleAnimation?.cancel();headingObserver.disconnect();for(const animation of overlayAnimations.values())animation.cancel();specialties?.destroy();explanation.remove();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();heading.remove();}};
 }
