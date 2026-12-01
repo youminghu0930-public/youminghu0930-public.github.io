@@ -2471,7 +2471,9 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
  .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back { position:fixed; top:20px; left:16px; height:44px; padding:0; display:flex; align-items:center; font-size:1rem; }
  .portfolio-shell:has(> main.is-project-focused) > .navigation-toggle { top:20px; min-height:44px; height:44px; padding-block:0; }
  .portfolio-shell .project-detail-draft > h3 { position:sticky; top:76px; z-index:2; margin:0; padding:12px 0; background:none; }
- .project-approach-flow { -webkit-mask-image:linear-gradient(to bottom,transparent var(--approach-mask-edge,-72px),#000 calc(var(--approach-mask-edge,-72px) + 64px)); mask-image:linear-gradient(to bottom,transparent var(--approach-mask-edge,-72px),#000 calc(var(--approach-mask-edge,-72px) + 64px)); }
+ .portfolio-shell .project-detail-draft > h3 { background:#080808; }
+ .portfolio-shell .project-detail-draft > h3::before { content:''; position:absolute; bottom:100%; left:0; right:0; height:76px; background:#080808; pointer-events:none; }
+ .portfolio-shell .project-detail-draft > h3::after { content:''; position:absolute; top:calc(100% - 1px); left:0; right:0; height:104px; pointer-events:none; background:linear-gradient(to bottom,#080808 0%,rgb(8 8 8 / 97%) 12%,rgb(8 8 8 / 84%) 30%,rgb(8 8 8 / 50%) 52%,rgb(8 8 8 / 16%) 76%,rgb(8 8 8 / 0%) 100%); }
  .project-approach-section { min-height:0; padding:32px 0 56px; }
  .portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:78svh; padding:40px 0; }
  .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { min-height:78svh; padding:32px 0; margin-bottom:32px; }
