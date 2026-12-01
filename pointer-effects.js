@@ -1,6 +1,6 @@
 import { design } from './design-settings.js';
 
-export function installPointerEffects(hero) {
+export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
   const controller = new AbortController();
   const signal = controller.signal;
   const options = design.effects;
@@ -9,7 +9,7 @@ export function installPointerEffects(hero) {
   const canvas = hero?.querySelector('.hero-dots');
   const ctx = canvas?.getContext('2d');
   const stripe = hero?.parentElement?.querySelector('.landing-stripe');
-  const binaryBackground=Boolean(hero?.closest('.work-page'));
+  const binaryBackground=binary ?? Boolean(hero?.closest('.work-page'));
   const mobileBinary=matchMedia('(max-width: 767px)');
   const binaryCells=new Map();
   let binaryFrame=0,binaryLastTime=0;
@@ -17,7 +17,7 @@ export function installPointerEffects(hero) {
   cursor.className = 'pointer-diamond';
   cursor.setAttribute('aria-hidden', 'true');
   cursor.innerHTML = '<span class="cursor-frame"><span class="cursor-rotor"><i></i><i></i><i></i><i></i></span></span>';
-  document.body.append(cursor);
+  if(!backgroundOnly)document.body.append(cursor);
   let pointer = null;
   let target = null;
   let trackingFrame = 0;
@@ -226,6 +226,7 @@ export function installPointerEffects(hero) {
     return control&&!control.matches(':disabled')&&!control.closest('[hidden],[inert],[aria-disabled="true"]')?control:null;
   }
   function resolveTarget(node) {
+    if(backgroundOnly)return null;
     if (!(node instanceof Element)) return null;
     const ornament=node.closest('.hero-ornament')||node.closest('.landing-ornament-mover')?.querySelector('.hero-ornament');
     if(ornament)return ornament;

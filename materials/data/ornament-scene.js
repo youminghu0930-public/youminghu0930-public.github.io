@@ -3,7 +3,7 @@ import { createOrnamentCollisionWorld } from './ornament-collisions.js';
 import { installOrnamentImpact } from './ornament-impact.js';
 
 // Repositioning ornaments belong to the landing's coordinate space, not the page.
-export function installOrnamentScene({hero,createOrnament,kinds,design}) {
+export function installOrnamentScene({hero,createOrnament,kinds,design,textAnchor=false}) {
   const settings=design.effects;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`);
@@ -34,9 +34,20 @@ export function installOrnamentScene({hero,createOrnament,kinds,design}) {
     if(disposed || document.hidden) return;
     const bounds=hero.getBoundingClientRect(), area=layer.getBoundingClientRect();
     if(bounds.bottom<=0 || bounds.top>=innerHeight) {lastTime=0;return;}
-    const title=hero.querySelector('h1');
+    const title=hero.querySelector('h1,h2');
+    if(!title)return;
     const words=Array.from(title.querySelectorAll('.title-word'));
-    const rects=words.length?words.map(word=>word.getBoundingClientRect()):[title.getBoundingClientRect()];
+    let rects=words.length?words.map(word=>word.getBoundingClientRect()):[title.getBoundingClientRect()];
+    if(textAnchor){const text=title.querySelector('.project-title-text')||title;const range=document.createRange();range.selectNodeContents(text);const glyphs=[...range.getClientRects()].filter(rect=>rect.width>0&&rect.height>0);if(glyphs.length)rects=glyphs;}
+    if(textAnchor){
+      for(const item of items){
+        const rect=item.index?rects.at(-1):rects[0],size=item.button.offsetWidth;
+        const x=clamp((item.index?rect.right+size*.45:rect.left-size*.4)-area.left-size/2,12,area.width-size-12);
+        const y=clamp((item.index?rect.bottom+size*.2:rect.top-size*.25)-area.top-size/2,12,area.height-size-12);
+        item.drag.draw(x,y,time);
+      }
+      return;
+    }
     const heading={left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom))};
     const exitThreshold=mobile.matches?82:90;
     if(!exiting && heading.bottom<=exitThreshold) {
@@ -91,6 +102,6 @@ export function installOrnamentScene({hero,createOrnament,kinds,design}) {
   document.addEventListener('visibilitychange',schedule,{signal:controller.signal});
   reduced.addEventListener('change',schedule,{signal:controller.signal});
   const observer=new ResizeObserver(schedule);observer.observe(hero);
-  schedule();
-  return {destroy(){disposed=true;cancelAnimationFrame(frame);controller.abort();observer.disconnect();items.forEach(item=>{item.drag.destroy();item.impact.destroy();item.button.destroy();});layer.remove();}};
+  if(textAnchor)draw(performance.now());else schedule();
+  return {resetScrollBaseline(){items.forEach(item=>item.drag.resetScrollBaseline());schedule();},destroy(){disposed=true;cancelAnimationFrame(frame);controller.abort();observer.disconnect();items.forEach(item=>{item.drag.destroy();item.impact.destroy();item.button.destroy();});layer.remove();}};
 }

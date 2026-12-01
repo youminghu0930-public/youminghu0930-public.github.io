@@ -61,6 +61,7 @@ Use `materials/draft.md` for rough thoughts and background. Rewritten presentati
 
 - `/`: Home landing, reserved for future content.
 - `/work/`: Major project presentations.
+- `/work/golf-swing-tracking/` and `/work/golf-true-3d/`: Direct focused project pages, with browser history and refresh support.
 - `/#skills`: My skills section on Home. Old `/skills/` links redirect here.
 - `/contact/`: Contact placeholder.
 

@@ -142,6 +142,7 @@ export function installOrnamentDrag({button:wrapper,getBounds=()=>null,getAreaTo
       position.x+=hit.dx;position.y+=scrollOffset+hit.dy;scrollOffset=scrollVelocity=0;
       velocity={x:hit.vx,y:hit.vy};contain();paint();wake();
     },
+    resetScrollBaseline(){areaTop=getAreaTop();scrollOffset=scrollVelocity=0;paint();},
     draw(x,y){initialized=true;if(!manual&&!press){position={x,y};paint();}return false;},
     destroy(){const id=press?.id;press=null;stop();removeBody?.();controller.abort();if(id!==undefined&&wrapper.hasPointerCapture(id))wrapper.releasePointerCapture(id);delete wrapper.dataset.dragging;}
   };

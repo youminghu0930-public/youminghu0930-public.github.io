@@ -1,3 +1,4 @@
+import { magneticScrollDelta } from './materials/data/section-scroll-tempo.js';
 import Lenis from './materials/data/vendor/lenis/lenis.js';
 import { design } from './design-settings.js';
 import { createLanding, installLandingEntrance } from './landing.js';
@@ -286,6 +287,18 @@ async function startApp() {
     smoothScroll = reducedMotion.matches ? null : new Lenis({
       autoRaf: true,
       smoothWheel: true,
+      virtualScroll:data=>{
+        if(data.event.type!=='wheel'||data.event.ctrlKey||!data.deltaY)return;
+        const focused=app.querySelector('main.is-project-focused .is-writeup-selected');
+        if(!focused)return;
+        const height=innerHeight;
+        const sections=[focused.querySelector('.project-heading'),focused.querySelector(':scope > .project-description'),focused.querySelector('.project-preview-expansion')];
+        const centers=sections.filter(Boolean).map((node,index)=>{
+          const rect=node.getBoundingClientRect();
+          return Math.max(0,scrollY+rect.top+(rect.height-height)/2-(index===0?32:0));
+        });
+        data.deltaY=magneticScrollDelta(data.deltaY,smoothScroll.targetScroll,centers,height);
+      },
       // Accordion expansion changes the scroll limit on every animation frame.
       naiveDimensions: true,
       syncTouch: false,
@@ -701,8 +714,15 @@ async function startApp() {
       smoothScroll?.resize();
       if(smoothScroll)smoothScroll.scrollTo(top,{immediate:true,force:true});else window.scrollTo({top,behavior:'instant'});
     }}) : () => {};
+    const updateProjectMomentum=()=>{if(smoothScroll)smoothScroll.options.lerp=main.classList.contains('is-project-focused') ? .09 : design.effects.scrollLerp;};
+    const navigateProjectSection=event=>{
+      if(smoothScroll)smoothScroll.scrollTo(event.detail.top,{duration:1.1,lerp:undefined,easing:t=>1-Math.pow(1-t,3)});
+      else window.scrollTo({top:event.detail.top,behavior:'instant'});
+    };
+    main.addEventListener('project-section-navigate',navigateProjectSection);
+    main.addEventListener('project-content-change',updateProjectMomentum);
     const stopScrollMotion = installScrollMotion(main);
-    cleanup = () => { stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
+    cleanup = () => { main.removeEventListener('project-content-change',updateProjectMomentum);main.removeEventListener('project-section-navigate',navigateProjectSection);if(smoothScroll)smoothScroll.options.lerp=design.effects.scrollLerp;stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
     currentRoute = route;
     updateScrollbar();
     menu.close();

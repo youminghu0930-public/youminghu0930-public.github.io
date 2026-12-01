@@ -51,11 +51,13 @@
   "projects": [
     {
       "id": "golf-2d",
+      "slug": "golf-swing-tracking",
       "navigationTitle": "Golf-Swing-Analysis",
       "title": "Golf Swing Tracking",
       "productDemoUrl": "https://lnkd.in/p/gm5qnRRg",
       "summary": "Smooth, accurate joint and club tracking for real-world golf analysis.",
       "overviewIntro": "AI-powered golf swing tracking.",
+      "focusedIntroduction": "We built an AI-powered joint and club tracking model for Xview, our golf analysis app.\nIt turns complex swings into smooth, accurate trajectories that golfers can learn from.",
       "overviewDetails": ["It tracks body joints and the club throughout a swing, producing smooth trajectories that make the motion easier to analyze."],
       "url": "https://youminghu0930-public.github.io/golf-swing-analysis-poc/",
       "linkLabel": "Explore 2D analysis →",
@@ -195,11 +197,13 @@
     },
     {
       "id": "golf-3d",
+      "slug": "golf-true-3d",
       "navigationTitle": "Golf-True-3D",
       "title": "Golf True 3D",
       "productDemoUrl": "https://lnkd.in/p/gA8wCzfe",
       "summary": "Explore your golf swing in 3D, without complicated camera calibration.",
       "overviewIntro": "Calibration-free 3D swing analysis.",
+      "focusedIntroduction": "See a golf swing in three dimensions, without complicated camera calibration, and measure body angles beyond the limits of a flat camera view.",
       "overviewDetails": ["It reconstructs golf swings in 3D without camera calibration, allowing body angles to be measured beyond a flat camera view."],
       "url": "https://youminghu0930-public.github.io/golf-true-3d-product/",
       "linkLabel": "Explore True 3D →",

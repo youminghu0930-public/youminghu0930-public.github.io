@@ -2139,8 +2139,6 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 /* Smoothly exchange regular navigation for the focus back action. */
 .portfolio-shell > header > nav { transition:backdrop-filter 280ms ease-in-out, -webkit-backdrop-filter 280ms ease-in-out,opacity 280ms ease,transform 280ms ease,visibility 0s linear; }
 .portfolio-shell > .navigation-toggle { transition:opacity 280ms ease,translate 280ms ease,visibility 0s linear; }
-.portfolio-shell:has(> main.is-project-focused) > header > nav { opacity:0; transform:translateY(-6px); visibility:hidden; pointer-events:none; transition:backdrop-filter 280ms ease-in-out, -webkit-backdrop-filter 280ms ease-in-out,opacity 280ms ease,transform 280ms ease,visibility 0s linear 280ms; }
-.portfolio-shell:has(> main.is-project-focused) > .navigation-toggle { opacity:0; translate:0 -6px; visibility:hidden; pointer-events:none; transition-delay:0s,0s,280ms; }
 .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:not([hidden]) { animation:focus-back-arrive 280ms ease both; }
 @keyframes focus-back-arrive { from { opacity:0; translate:0 -6px; } to { opacity:1; translate:0 0; } }
 .portfolio-shell .work-page.is-project-focused #projects { padding-top:88px; }
@@ -2245,3 +2243,90 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Both carousel pages occupy the original rounded preview frame. */
 .project-row-link[data-demo-slide="product"] .project-preview-info { visibility:hidden; pointer-events:none; }
+
+/* Focused project narrative: oversized landing, statement, then demonstration. */
+.portfolio-shell .work-page .projects.is-writeup-view .project-row-link.is-writeup-selected { gap:0; padding-top:0; }
+.portfolio-shell .work-page .is-writeup-selected .project-heading { display:flex; align-items:center; justify-content:center; min-height:calc(78svh - 64px); padding:48px 0; }
+.portfolio-shell .work-page .is-writeup-selected .project-heading h2 { width:100%; max-width:940px; font-size:clamp(88px,10.5vw,152px); font-weight:600; line-height:.95; letter-spacing:-.055em; text-align:center; text-wrap:balance; overflow-wrap:normal; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description { display:flex; align-items:center; justify-self:center; width:100%; max-width:820px; min-height:52svh; margin:0; padding:64px 0 96px; box-sizing:border-box; text-align:center; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary { display:block; font-size:clamp(30px,3vw,44px); line-height:1.5; letter-spacing:0; text-wrap:balance; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary p { display:inline; font-weight:500; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-intro::after { content:' '; }
+.portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { max-width:880px; margin:0 0 64px; }
+.portfolio-shell .work-page .is-writeup-selected .project-copy { margin-bottom:48px; }
+@media(max-width:1000px) {
+ .portfolio-shell .work-page .is-writeup-selected .project-heading { min-height:calc(68svh - 80px); padding:40px 0; }
+ .portfolio-shell .work-page .is-writeup-selected .project-heading h2 { font-size:clamp(56px,13vw,112px); line-height:1; }
+ .portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:46svh; padding:40px 0 64px; }
+ .portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary { font-size:clamp(28px,4.5vw,38px); }
+ .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { max-width:100%; margin-bottom:40px; }
+}
+
+/* A full first screen belongs to the title; the brief starts after it. */
+.portfolio-shell .work-page .is-writeup-selected .project-heading { min-height:calc(100svh - 64px); padding:72px 0; box-sizing:border-box; }
+.portfolio-shell .work-page .is-writeup-selected .project-heading h2 { font-size:clamp(88px,10.5vw,152px); line-height:1.2; letter-spacing:-.01em; }
+@media(max-width:1000px) {
+ .portfolio-shell .work-page .is-writeup-selected .project-heading { min-height:calc(100svh - 80px); padding:56px 0; }
+ .portfolio-shell .work-page .is-writeup-selected .project-heading h2 { font-size:clamp(60px,13.5vw,112px); line-height:1.2; letter-spacing:0; }
+}
+
+/* Three distinct screen-height sections: title, introduction, and live demo. */
+.portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:100svh; padding:64px 0; }
+.portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { display:flex; flex-direction:column; justify-content:center; min-height:100svh; margin:0; padding:64px 0; box-sizing:border-box; max-width:min(880px,calc((100svh - 172px)*16/9)); }
+.portfolio-shell .work-page .is-writeup-selected .project-inline-preview { flex:none; }
+@media(max-width:1000px) {
+ .portfolio-shell .work-page .is-writeup-selected > .project-description { min-height:100svh; padding:48px 0; }
+ .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { min-height:100svh; max-width:100%; margin:0; padding:48px 0; }
+}
+
+/* Scroll motion follows each full-height section without moving its layout box. */
+.portfolio-shell .work-page .is-writeup-selected .project-heading .project-title-text,
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary,
+.portfolio-shell .work-page .is-writeup-selected .project-inline-preview,
+.portfolio-shell .work-page .is-writeup-selected .project-demo-navigation { opacity:var(--focus-section-opacity,1); transform:translateY(var(--focus-section-shift,0px)); }
+.portfolio-shell .work-page .is-writeup-selected .project-heading .project-title-text { display:block; }
+
+/* Home-style dots sit behind only the focused title landing. */
+.portfolio-shell .work-page .is-writeup-selected .project-heading { position:relative; isolation:isolate; }
+.portfolio-shell .work-page .is-writeup-selected .project-heading .focused-hero-dots { display:block; position:absolute; inset:0 auto 0 50%; width:100vw; height:100%; transform:translateX(-50%); z-index:-1; pointer-events:none; }
+.focused-hero-dots { display:none; }
+
+/* Switch column geometry only while hidden; never squeeze it during the fade. */
+.portfolio-shell > main.work-page.is-project-switching,
+.portfolio-shell > header[data-expanded=false] ~ main.work-page.is-project-switching { transition:none; }
+
+.portfolio-shell header nav a[aria-current="location"] { color:var(--accent); }
+.portfolio-shell header nav a[aria-current="location"]:hover { color:hsl(0 0% 13%); }
+
+/* Menu content swaps under the same fade as the focused-page transition. */
+.portfolio-shell > header.is-project-nav-switching > nav { pointer-events:none; }
+
+/* Reuse the home ornament scene in the focused title’s viewport space. */
+.portfolio-shell .work-page .is-writeup-selected .project-heading > .landing-ornament-scene { position:absolute; inset:0 auto 0 50%; width:100vw; height:100%; transform:translateX(-50%); z-index:3; overflow:clip; pointer-events:none; }
+
+/* The introduction brightens to theme white around the reading position. */
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary { color:color-mix(in srgb,#eeeeee var(--focus-introduction-white,0%),var(--muted)); }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary p { color:inherit; }
+
+/* Let the focused statement span the available centered content column. */
+.portfolio-shell .work-page .is-writeup-selected > .project-description { max-width:none; }
+
+/* Each carousel page has its own heading; inactive video slots explain their role. */
+.project-demo-heading { display:none; }
+.portfolio-shell .work-page .is-writeup-selected .project-demo-heading { display:grid; margin:0 0 36px; font-size:var(--demo-heading-size,clamp(40px,5vw,76px)); font-weight:600; line-height:1.25; letter-spacing:0; color:#eeeeee; text-align:center; opacity:var(--focus-section-opacity,1); transform:translateY(var(--focus-section-shift,0px)); }
+.project-demo-heading > span { grid-area:1 / 1; opacity:0; transform:translateY(6px); transition:opacity 360ms ease,transform 360ms ease; pointer-events:none; }
+.project-demo-heading > span.is-current { opacity:1; transform:none; }
+.project-product-video-caption { position:absolute; inset:0; display:grid; place-items:center; padding:16px; color:#eeeeee; font-size:clamp(13px,1.5vw,20px); font-weight:600; line-height:1.4; text-align:center; text-wrap:balance; text-shadow:0 1px 8px rgb(0 0 0 / 65%); background:rgb(0 0 0 / 12%); pointer-events:none; opacity:1; transform:translateY(0); transition:opacity 400ms ease,transform 400ms ease; }
+.project-product-video-pane.is-active .project-product-video-caption { opacity:0; transform:translateY(8px); }
+.project-row-link[data-demo-slide="product"] .project-preview-media { touch-action:pan-y pinch-zoom; cursor:auto; }
+@media(prefers-reduced-motion:reduce) {
+ .project-demo-heading > span,.project-product-video-caption { transition:none; }
+}
+
+/* Give the demo a pause before supporting project details enter view. */
+.portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { margin-bottom:clamp(96px,22svh,240px); }
+@media(max-width:1000px) {
+ .portfolio-shell .work-page .is-writeup-selected .project-preview-expansion { margin-bottom:clamp(80px,18svh,160px); }
+}
+
+.project-demo-heading > span { white-space:nowrap; }

@@ -3,6 +3,7 @@ import { design } from '../../design-settings.js';
 export function installDemoGallery(item,navigation,{signal}){
  const product=item.action.closest('.project').id==='golf-2d';
  const total=product?2:1;
+ const productSlide=0;
  const credit=item.wrapper.querySelector('.project-footage-credit');
  const originalCredit=credit?[...credit.childNodes]:[];
  const demoLink=product?item.productActions.querySelector('a.project-product-demo'):null;
@@ -15,19 +16,39 @@ export function installDemoGallery(item,navigation,{signal}){
  const count=navigation.querySelector('.project-demo-count');
  const panel=document.createElement('div');panel.className='project-product-videos';panel.hidden=true;
  const videos=[],panes=[];
+ const heading=document.createElement('h3');heading.className='project-demo-heading';
+ const titles=(product?['Xview — AI in Practice','AI Tracking Results']:['3D swing reconstruction']).map(text=>{
+  const span=document.createElement('span');span.textContent=text;heading.append(span);return span;
+ });
+ item.wrapper.insertBefore(heading,item.inline);
+ const measure=document.createElement('canvas').getContext('2d');
+ function fitHeading(){
+  const width=heading.clientWidth;if(!width||!measure)return;
+  const style=getComputedStyle(heading),preferred=Math.max(40,Math.min(76,innerWidth*.05));
+  measure.font=`${style.fontWeight} ${preferred}px ${style.fontFamily}`;
+  const natural=Math.max(...titles.map(title=>measure.measureText(title.textContent).width));
+  heading.style.setProperty('--demo-heading-size',`${Math.min(preferred,preferred*(width-4)/Math.max(1,natural))}px`);
+ }
+ const headingObserver=new ResizeObserver(fitHeading);headingObserver.observe(item.wrapper);
+ document.fonts?.addEventListener('loadingdone',fitHeading,{signal});
+
+ const slotLabels=['Product overview','Swing analysis demo','Coaching in practice'];
+
  const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`);
  let activeVideo=0;
  if(product){
   for(const name of ['first','second','third']){
    const video=document.createElement('video');video.muted=true;video.loop=false;video.playsInline=true;video.preload='none';video.poster=`/materials/data/project-previews/product-demo/${name}.jpg`;video.dataset.src=`/materials/data/project-previews/product-demo/${name}.mp4`;video.setAttribute('aria-label',`${name} product demonstration`);
    const pane=document.createElement('div');pane.className='project-product-video-pane';pane.setAttribute('data-cursor-target','');pane.setAttribute('aria-label',`${name} product demonstration`);
-   const videoIndex=videos.length;pane.append(video);panel.append(pane);videos.push(video);panes.push(pane);
+   const videoIndex=videos.length;
+   const caption=document.createElement('span');caption.className='project-product-video-caption';caption.textContent=slotLabels[videoIndex];pane.setAttribute('aria-label',slotLabels[videoIndex]);
+   pane.append(video,caption);panel.append(pane);videos.push(video);panes.push(pane);
    let press=null;
    pane.addEventListener('pointerdown',event=>{if(mobile.matches||event.button!==0)return;press={id:event.pointerId,x:event.clientX,y:event.clientY,dragged:false};},{signal});
    pane.addEventListener('pointermove',event=>{if(press&&Math.hypot(event.clientX-press.x,event.clientY-press.y)>5)press.dragged=true;},{signal});
    pane.addEventListener('pointerup',event=>{if(press&&press.id===event.pointerId&&!press.dragged)selectVideo(videoIndex);press=null;},{signal});
    pane.addEventListener('pointercancel',()=>{press=null;},{signal});
-   video.addEventListener('ended',()=>{if(active&&index===0&&activeVideo===videoIndex)selectVideo((videoIndex+1)%videos.length);},{signal});
+   video.addEventListener('ended',()=>{if(active&&index===productSlide&&activeVideo===videoIndex)selectVideo((videoIndex+1)%videos.length);},{signal});
   }
   item.media.append(panel);
  }
@@ -41,8 +62,9 @@ export function installDemoGallery(item,navigation,{signal}){
  function playback(){
   videos.forEach((video,i)=>{
    panes[i].classList.toggle('is-active',i===activeVideo);
-   panes[i].dataset.playing=String(active&&index===0&&!document.hidden&&i===activeVideo);
-   if(active&&index===0&&!document.hidden&&i===activeVideo){
+   panes[i].querySelector('.project-product-video-caption').setAttribute('aria-hidden',String(i===activeVideo));
+   panes[i].dataset.playing=String(active&&index===productSlide&&!document.hidden&&i===activeVideo);
+   if(active&&index===productSlide&&!document.hidden&&i===activeVideo){
     if(!video.src){video.src=video.dataset.src;video.load();}
     if(video.ended)video.currentTime=0;
     video.play().catch(()=>{});
@@ -50,7 +72,9 @@ export function installDemoGallery(item,navigation,{signal}){
   });
  }
  function show(i){
-  index=i;const productVisible=active&&product&&index===0;
+  index=i;const productVisible=active&&product&&index===productSlide;
+  titles.forEach((title,n)=>{title.classList.toggle('is-current',n===i);title.setAttribute('aria-hidden',String(n!==i));});
+  item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&!productVisible);
   if(product&&credit){
    credit.classList.remove('is-open');
    const toggle=originalCredit.find(node=>node.matches?.('.project-credit-toggle'));
@@ -81,5 +105,5 @@ export function installDemoGallery(item,navigation,{signal}){
  next.addEventListener('click',()=>show(Math.min(total-1,index+1)),{signal});
  document.addEventListener('visibilitychange',playback,{signal});
  show(0);
- return {enter(){active=true;activeVideo=0;show(0);},leave(){active=false;show(0);},destroy(){active=false;transition?.cancel();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();}};
+ return {enter(){active=true;activeVideo=0;show(0);fitHeading();},leave(){active=false;show(0);},destroy(){active=false;headingObserver.disconnect();transition?.cancel();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();heading.remove();}};
 }
