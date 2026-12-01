@@ -1,3 +1,5 @@
+import { installProjectDetailDraft } from './project-detail-draft.js';
+import { installFocusedFilmBackground } from './focused-film-background.js';
 import { createOrnament } from '../../landing.js';
 import { installOrnamentScene } from './ornament-scene.js';
 import { installPointerEffects } from '../../pointer-effects.js';
@@ -18,7 +20,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
  }
  function installSectionNavigation(item){
   if(!nav)return;
-  const sections=[['Title',item.action.querySelector('.project-heading')],['Introduction',item.action.querySelector(':scope > .project-description')],['Demo',item.wrapper],['Details',item.action.querySelector('.project-copy')]];
+  const sections=[['Title',item.action.querySelector('.project-heading')],['Introduction',item.action.querySelector(':scope > .project-description')],['Demo',item.wrapper],[item.focusedDetails?'Approach':'Details',item.action.querySelector('.project-detail-draft')||item.action.querySelector('.project-copy')]];
   sectionLinks=sections.map(([label,section],index)=>{
    section.id=`${item.slug}-${label.toLowerCase()}`;
    const link=document.createElement('a');link.href=`#${section.id}`;link.setAttribute('aria-label',label);link.dataset.number=String(index+1).padStart(2,'0');link.style.setProperty('--menu-index',index);
@@ -29,7 +31,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
     requestAnimationFrame(()=>{
      if(!selected)return;
      const rect=section.getBoundingClientRect();
-     const top=Math.max(0,scrollY+rect.top+(index<3?(rect.height-innerHeight)/2:-96)-(index===0?32:0));
+     const top=Math.max(0,scrollY+rect.top+(index<3?(rect.height-innerHeight)/2:(section.matches('.project-detail-draft')?0:-96))-(index===0?32:0));
      main.dispatchEvent(new CustomEvent('project-section-navigate',{detail:{top}}));
     });
    },{signal});
@@ -41,7 +43,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   for(const control of navigationControls)if(control!==nav)control.inert=false;
  }
 
- let stopFocusedBackground=null,focusedOrnaments=null;
+ let stopFocusedBackground=null,focusedOrnaments=null,focusedFilm=null;
  const baseTitle=document.title;
  let pendingURL=false;
  let selected=null,snapshot=null,busy=false,disposed=false,animation=null,backAnimation=null,navAnimation=null;
@@ -49,6 +51,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
  let scrollFrame=0;
  function drawSectionMotion(){
   scrollFrame=0;if(!selected||disposed)return;
+  focusedFilm?.update();
   const height=window.visualViewport?.height||innerHeight;
   if(sectionLinks.length){
    let active=sectionLinks[0];
@@ -58,7 +61,8 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   const sections=[
    [selected.action.querySelector('.project-heading'),'.project-title-text'],
    [selected.action.querySelector(':scope > .project-description'),'.project-overview-summary'],
-   [selected.wrapper,'.project-demo-heading,.project-inline-preview,.project-demo-navigation']
+   [selected.wrapper,'.project-demo-heading,.project-inline-preview,.project-demo-navigation'],
+   ...[...selected.action.querySelectorAll('.project-approach-section')].map(section=>[section,'.project-approach-content'])
   ];
   const clamp=value=>Math.max(0,Math.min(1,value));
   const ease=value=>value*value*(3-2*value);
@@ -104,7 +108,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
  }
  function restore(){
   if(!selected)return;
-  const item=selected;selected=null;focusedOrnaments?.destroy();focusedOrnaments=null;stopFocusedBackground?.();stopFocusedBackground=null;document.title=baseTitle;item.demoGallery.leave();
+  const item=selected;selected=null;focusedFilm?.destroy();focusedFilm=null;main.classList.remove('has-focused-film');focusedOrnaments?.destroy();focusedOrnaments=null;stopFocusedBackground?.();stopFocusedBackground=null;document.title=baseTitle;item.detailDraft?.leave();item.demoGallery.leave();
   item.action.querySelector('.project-title-text').textContent=item.name;
   if(item.overviewIntroductionNodes)item.action.querySelector('.project-overview-summary').replaceChildren(...item.overviewIntroductionNodes);
   item.readArticle.setAttribute('aria-expanded','false');
@@ -153,8 +157,13 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    item.action.append(heading,copy.querySelector('.project-description'),item.wrapper,copy,item.writeup,item.editorialActions);
    let dots=heading.querySelector('.focused-hero-dots');
    if(!dots){dots=document.createElement('canvas');dots.className='hero-dots focused-hero-dots';dots.setAttribute('aria-hidden','true');heading.prepend(dots);}
-   stopFocusedBackground?.();stopFocusedBackground=installPointerEffects(heading,{backgroundOnly:true,binary:false});
+   stopFocusedBackground?.();stopFocusedBackground=null;
+   focusedFilm?.destroy();focusedFilm=null;
+   if(item.slug==='golf-swing-tracking'){
+    main.classList.add('has-focused-film');focusedFilm=installFocusedFilmBackground(main,item);
+   }else stopFocusedBackground=installPointerEffects(heading,{backgroundOnly:true,binary:false});
    document.title=`${item.focusedTitle} | ${baseTitle}`;
+   item.detailDraft?.enter();
    installSectionNavigation(item);
    item.demoGallery.enter();
    item.writeupExpanded=true;updateWriteup(item);
@@ -180,6 +189,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   if(pendingURL){pendingURL=false;void syncURL();}
  }
  for(const item of items){
+  item.detailDraft=installProjectDetailDraft(item);
   const demoNavigation=document.createElement('div');demoNavigation.className='project-demo-navigation';
   demoNavigation.setAttribute('role','group');demoNavigation.setAttribute('aria-label','Demo slides');
   const arrow=(label,text)=>{const button=document.createElement('button');button.type='button';button.className='project-demo-arrow';button.setAttribute('aria-label',label);button.textContent=text;button.disabled=true;return button;};
@@ -211,5 +221,5 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   if(!selected)return;
   restore();main.dispatchEvent(new Event('project-content-change'));
  },{capture:true,signal});
- return()=>{disposed=true;focusedOrnaments?.destroy();navAnimation?.cancel();header?.classList.remove('is-project-nav-switching');restoreNavigation();stopFocusedBackground?.();cancelAnimationFrame(scrollFrame);animation?.cancel();backAnimation?.cancel();cards.inert=false;main.classList.remove('is-project-focused','is-project-switching');for(const [control,inert] of snapshot?.controls||[])control.inert=inert;for(const item of items){item.demoGallery.destroy();item.back.remove();}};
+ return()=>{disposed=true;focusedFilm?.destroy();focusedOrnaments?.destroy();navAnimation?.cancel();header?.classList.remove('is-project-nav-switching');restoreNavigation();stopFocusedBackground?.();cancelAnimationFrame(scrollFrame);animation?.cancel();backAnimation?.cancel();cards.inert=false;main.classList.remove('is-project-focused','is-project-switching');for(const [control,inert] of snapshot?.controls||[])control.inert=inert;for(const item of items){item.detailDraft?.destroy();item.demoGallery.destroy();item.back.remove();}};
 }

@@ -14,7 +14,11 @@ export function createVectorBannerPreview(placeholder,config,edges){
   let pose,timing,wanted=false,disposed=false,loading,motionLoading,frame=0,lastKey='',transition;
   let clock=0,videoFrame=0,finished=false;
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const settings=design.effects;
+  const settings={...design.effects};
+  const poseScale=config.poseScale||1;
+  for(const key of ['projectBannerJointRadius','projectBannerSkeletonWidth','projectBannerJointRingWidth','projectBannerJointCenterGap','projectBannerGhostWidth','projectBannerTrailWidth','projectBannerTrailDotRadius'])settings[key]*=poseScale;
+  const jointScale=config.jointScale||1;
+  for(const key of ['projectBannerJointRadius','projectBannerJointRingWidth','projectBannerJointCenterGap'])settings[key]*=jointScale;
   const line=(p,q,color,width,opacity=1)=>`<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" opacity="${opacity}"/>`;
   const circle=(p,r,fill,stroke='none',width=0,opacity=1)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}"/>`;
   function draw(){

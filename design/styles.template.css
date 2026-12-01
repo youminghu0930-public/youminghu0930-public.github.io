@@ -2329,3 +2329,142 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 }
 
 .project-demo-heading > span { white-space:nowrap; }
+
+/* Specialty frames preserve the source viewer’s 560:440 content proportions. */
+.project-specialty-panel { position:absolute; inset:0; z-index:3; background:#080808; overflow:hidden; border-radius:inherit; }
+.project-specialty-panel[hidden] { display:none!important; }
+.project-specialty-art { position:absolute; inset:0; overflow:hidden; }
+.portfolio-shell .project-preview-media .project-specialty-background { position:absolute; inset:-6%; width:112%; height:112%; max-width:none; object-fit:cover; filter:blur(22px) brightness(.45); }
+.project-specialty-foreground { position:absolute; top:0; left:50%; height:100%; width:auto; max-width:100%; aspect-ratio:560 / 440; transform:translateX(-50%); overflow:hidden; }
+.project-specialty-status { position:absolute; inset:0; display:grid; place-items:center; margin:0; padding:24px; color:var(--muted); text-align:center; font-size:14px; }
+.project-demo-explanation { display:none; }
+.portfolio-shell .work-page .is-writeup-selected .project-demo-explanation { display:block; min-height:3em; max-width:64ch; margin:16px auto 0; color:var(--muted); font-size:clamp(14px,1.25vw,18px); font-weight:400; line-height:1.5; text-align:center; opacity:0; transform:translateY(var(--focus-section-shift,0px)); transition:opacity 300ms ease; }
+.portfolio-shell .work-page .is-writeup-selected .project-demo-explanation.is-visible { opacity:var(--focus-section-opacity,1); }
+.project-row-link[data-demo-slide="snapshot"] .project-preview-info { visibility:hidden; pointer-events:none; }
+.project-row-link[data-demo-slide="snapshot"] .project-preview-media { touch-action:pan-y pinch-zoom; cursor:auto; }
+@media(prefers-reduced-motion:reduce) { .project-demo-explanation { transition:none; } }
+@media(max-width:767px) {
+ .portfolio-shell .work-page .is-writeup-selected .project-demo-navigation:has(.project-demo-dot:nth-child(3)) { margin-bottom:20px; }
+ .project-demo-navigation:has(.project-demo-dot:nth-child(3)) .project-demo-indicators { position:absolute; top:calc(100% + 8px); left:50%; transform:translateX(-50%); width:max-content; }
+}
+
+/* Snapshot explanations sit inside the frame as bottom subtitles. */
+.portfolio-shell .work-page .is-writeup-selected .project-preview-media > .project-demo-explanation { position:absolute; z-index:4; left:0; right:0; bottom:0; width:100%; max-width:none; min-height:0; margin:0; padding:26px 24px 18px; box-sizing:border-box; color:{{HeadingColor}}; font-size:clamp(13px,1.4vw,20px); line-height:1.4; text-wrap:balance; text-shadow:0 1px 5px rgb(0 0 0 / 80%); background:linear-gradient(transparent,rgb(0 0 0 / 65%)); transform:none; pointer-events:none; }
+@media(max-width:767px) {
+ .portfolio-shell .work-page .is-writeup-selected .project-preview-media > .project-demo-explanation { padding:16px 12px 10px; font-size:12px; }
+}
+
+/* The copied spotlight covers the destination frame, including blurred padding. */
+.portfolio-shell .project-preview-media .project-specialty-shade { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:fill; pointer-events:none; }
+
+/* Every carousel heading uses the same theme ink, including after transitions. */
+.portfolio-shell .work-page .is-writeup-selected .project-demo-heading > span { color:inherit; -webkit-text-fill-color:currentColor; }
+/* Only the visible carousel heading participates in native text selection. */
+.project-demo-heading > span { visibility:hidden; user-select:none; -webkit-user-select:none; transition:opacity 360ms ease,transform 360ms ease,visibility 0s linear 360ms; }
+.project-demo-heading > span.is-current { visibility:visible; pointer-events:auto; user-select:text; -webkit-user-select:text; cursor:text; transition-delay:0s; }
+@media(prefers-reduced-motion:reduce) { .project-demo-heading > span { transition:none; } }
+
+/* Subtitle timing is coordinated explicitly with each decoded slide. */
+.portfolio-shell .work-page .is-writeup-selected .project-preview-media > .project-demo-explanation { transition:none; }
+
+/* Tiny inspection accents sit above the source spotlight and never block gestures. */
+.snapshot-point-highlight { position:absolute; z-index:5; border:2px solid {{HeadingColor}}; border-radius:50%; background:rgb(0 240 80 / 35%); box-shadow:0 0 10px rgb(0 240 80 / 45%); opacity:0; transform:translate(-50%,-50%) scale(.7); transition:opacity 150ms ease,transform 180ms ease; pointer-events:none; }
+.snapshot-point-highlight.is-visible { opacity:1; transform:translate(-50%,-50%) scale(1); }
+.snapshot-point-label { position:absolute; z-index:5; max-width:calc(100% - 16px); padding:6px 9px; border:1px solid var(--border); border-radius:6px; background:rgb(10 14 11 / 90%); color:{{HeadingColor}}; font-family:var(--font-mono,monospace); font-size:11px; font-weight:400; line-height:1.4; text-transform:capitalize; white-space:nowrap; opacity:0; transform:translateY(3px); transition:opacity 150ms ease,transform 180ms ease; pointer-events:none; }
+.snapshot-point-label.is-visible { opacity:1; transform:none; }
+.project-specialty-art[data-point-active] { cursor:crosshair; }
+@media(prefers-reduced-motion:reduce) { .snapshot-point-highlight,.snapshot-point-label { transition:none; } }
+
+/* A single fixed predicted-swing film connects the title and introduction. */
+.focused-film-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:#080808; opacity:var(--film-opacity,1); }
+.focused-film-background::before { display:none; }
+.focused-film-stage { position:absolute; top:50%; left:50%; width:max(100vw,56.25svh); height:max(100svh,177.777778vw); transform:translate(-50%,-50%); filter:saturate(.5) blur(5px); }
+.focused-film-background::after { content:''; position:absolute; inset:0; background:rgb(0 0 0 / var(--film-dim,.58)); }
+.portfolio-shell > main.work-page.has-focused-film { position:relative; z-index:1; }
+.portfolio-shell .work-page.has-focused-film .focused-hero-dots { display:none; }
+/* Playful quotation marks frame the focused introduction without affecting layout. */
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary { position:relative; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::before,
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::after { position:absolute; color:var(--accent); opacity:.65; font-family:Georgia,'Times New Roman',serif; font-size:clamp(96px,11vw,156px); font-weight:700; line-height:1; pointer-events:none; user-select:none; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::before { content:'“'; top:-.64em; left:-.08em; }
+.portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::after { content:'”'; bottom:-.92em; right:-.08em; }
+@media(max-width:{{mobileBreakpoint}}) {
+ .portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::before,
+ .portfolio-shell .work-page .is-writeup-selected > .project-description .project-overview-summary::after { font-size:88px; }
+}
+
+/* A concise details draft, with the previous technical content kept for comparison. */
+.portfolio-shell .work-page .is-writeup-selected > .project-detail-draft { grid-area:copy; width:100%; margin:0 0 48px; padding:0; }
+.portfolio-shell .project-detail-draft > h3 { margin:0 0 20px; color:{{HeadingColor}}; font-size:clamp(28px,3vw,40px); font-weight:600; line-height:1.2; }
+.portfolio-shell .project-detail-draft p { margin:0; color:var(--muted); font-size:clamp(17px,1.6vw,22px); line-height:1.65; }
+.project-detail-context { max-width:60ch; }
+.project-detail-sections { margin-top:40px; }
+.project-detail-section { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:32px; padding:28px 0; border-top:1px solid var(--border); }
+.portfolio-shell .project-detail-section h4 { margin:0; align-self:start; color:{{HeadingColor}}; font-size:18px; line-height:1.5; font-weight:600; }
+.portfolio-shell .work-page .is-writeup-selected > .project-detail-backup { grid-area:writeup; width:100%; margin:0 0 64px; padding-top:24px; border-top:1px solid var(--border); }
+.project-detail-backup > summary { width:fit-content; color:var(--muted); font-size:14px; line-height:1.5; cursor:pointer; }
+.project-detail-backup > summary:hover { color:{{HeadingColor}}; }
+.project-detail-backup[open] > summary { margin-bottom:32px; }
+@media(max-width:{{mobileBreakpoint}}) {
+ .project-detail-section { grid-template-columns:minmax(0,1fr); gap:12px; padding:24px 0; }
+ .project-detail-sections { margin-top:28px; }
+}
+
+/* Approach stays anchored while three full-height narratives pass alongside it. */
+.portfolio-shell .work-page .is-writeup-selected > .project-detail-draft { display:grid; grid-template-columns:190px minmax(0,1fr); column-gap:48px; align-items:start; overflow:visible; }
+.portfolio-shell .project-detail-draft > h3 { position:sticky; top:112px; margin:112px 0 0; align-self:start; font-size:clamp(30px,3vw,44px); }
+.project-approach-flow { min-width:0; container-type:inline-size; }
+.project-approach-section { display:flex; align-items:center; min-height:100svh; padding:96px 0; box-sizing:border-box; }
+.project-approach-content { width:100%; opacity:var(--focus-section-opacity,1); transform:translateY(var(--focus-section-shift,0px)); }
+.project-approach-number { display:block; margin-bottom:16px; color:var(--accent); font-family:var(--font-mono,monospace); font-size:13px; letter-spacing:.08em; }
+.portfolio-shell .project-approach-content > h4 { margin:0 0 24px; color:{{HeadingColor}}; font-size:clamp(28px,2.6vw,38px); font-weight:600; line-height:1.2; letter-spacing:-.02em; }
+.portfolio-shell .project-approach-content > p { font-size:clamp(18px,1.6vw,23px); line-height:1.65; }
+.project-approach-cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:32px; }
+.portfolio-shell .project-approach-card { position:relative; display:flex; align-items:flex-end; min-width:0; min-height:280px; margin:0; padding:24px; overflow:hidden; isolation:isolate; border:0; border-radius:16px; background:rgb(255 255 255 / 5%); color:{{HeadingColor}}; cursor:pointer; text-align:left; text-decoration:none; }
+.project-approach-card > img { position:absolute; inset:0; z-index:-2; width:100%; height:100%; object-fit:cover; opacity:.3; filter:saturate(.35); transition:opacity 360ms ease,transform 500ms ease; }
+.project-approach-card::before { content:''; position:absolute; inset:0; z-index:-1; background:rgb(0 0 0 / 28%); }
+.portfolio-shell .project-approach-card:hover { background:rgb(255 255 255 / 7%); color:{{HeadingColor}}; text-decoration:none; }
+.project-approach-card:hover > img { opacity:.44; transform:scale(1.035); }
+.project-approach-card-arrow { position:absolute; right:20px; top:16px; font-size:24px; font-weight:400; }
+.project-approach-card-target { display:block; margin-bottom:12px; color:var(--accent); font-family:var(--font-mono,monospace); font-size:11px; font-weight:400; letter-spacing:.04em; }
+.portfolio-shell .project-approach-card h5 { margin:0 0 12px; color:{{HeadingColor}}; font-size:24px; font-weight:600; line-height:1.2; }
+.portfolio-shell .project-detail-draft .project-approach-card p { margin:0; color:var(--muted); font-size:15px; font-weight:400; line-height:1.5; }
+@media(max-width:{{mobileBreakpoint}}) {
+ .portfolio-shell .work-page .is-writeup-selected > .project-detail-draft { grid-template-columns:minmax(0,1fr); gap:0; }
+ .portfolio-shell .project-detail-draft > h3 { top:76px; z-index:2; margin:0; padding:12px 0; font-size:30px; background:linear-gradient(#080808 75%,transparent); }
+ .project-approach-section { min-height:100svh; padding:96px 0 64px; }
+}
+@media(max-width:600px) {
+ .project-approach-cards { grid-template-columns:minmax(0,1fr); }
+ .portfolio-shell .project-approach-card { min-height:240px; }
+}
+@media(prefers-reduced-motion:reduce) { .project-approach-card > img { transition:none; } }
+
+.project-approach-card-number { position:absolute; top:20px; left:24px; display:block; margin:0; color:var(--muted); font-family:{{TitleFontFamily}}; font-size:clamp(42px,4vw,56px); font-weight:900; line-height:.9; letter-spacing:-.04em; transition:color 240ms ease; }
+.project-approach-card:hover .project-approach-card-number,
+.project-approach-card:focus-visible .project-approach-card-number { color:{{HeadingColor}}; }
+@media(prefers-reduced-motion:reduce) { .project-approach-card-number { transition:none; } }
+
+@container(max-width:600px) {
+ .project-approach-cards { grid-template-columns:minmax(0,1fr); }
+}
+
+.project-approach-card-copy { width:100%; min-width:0; }
+
+.portfolio-shell .project-approach-card { min-height:320px; padding-top:92px; }
+.project-approach-cards { grid-auto-rows:1fr; align-items:stretch; }
+@media(max-width:600px) { .portfolio-shell .project-approach-card { min-height:300px; } }
+/* Compact cards restore a one-screen overview of the connected subprojects. */
+.portfolio-shell .project-approach-card { min-height:260px; padding-top:80px; }
+@media(min-width:1200px) {
+ .project-approach-section:has(.project-approach-cards) { padding:88px 0 24px; }
+ .project-approach-section:has(.project-approach-cards) .project-approach-number { margin-bottom:12px; }
+ .portfolio-shell .project-approach-section:has(.project-approach-cards) .project-approach-content > h4 { margin-bottom:14px; font-size:34px; }
+ .portfolio-shell .project-approach-section:has(.project-approach-cards) .project-approach-content > p { font-size:18px; line-height:1.5; }
+ .project-approach-section:has(.project-approach-cards) .project-approach-cards { margin-top:20px; gap:14px; }
+ .portfolio-shell .project-approach-section:has(.project-approach-cards) .project-approach-card { min-height:clamp(210px,calc((100svh - 390px)/2),260px); padding:64px 20px 20px; }
+ .project-approach-section:has(.project-approach-cards) .project-approach-card-number { top:16px; left:20px; font-size:42px; }
+ .project-approach-section:has(.project-approach-cards) .project-approach-card-target { margin-bottom:8px; }
+ .portfolio-shell .project-approach-section:has(.project-approach-cards) .project-approach-card h5 { margin-bottom:8px; font-size:22px; }
+ .portfolio-shell .project-detail-draft .project-approach-section:has(.project-approach-cards) .project-approach-card p { font-size:14px; line-height:1.45; }
+}

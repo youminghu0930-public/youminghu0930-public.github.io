@@ -14,7 +14,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     item.action.classList.toggle('has-native-scroll-highlight',mobile.matches&&nativeScrollHighlight);
     if(mobile.matches&&nativeScrollHighlight){delete item.action.dataset.titleInk;for(const marker of item.action.querySelectorAll('.project-summary-highlight'))delete marker.dataset.markerInk;}
     item.open.hidden=true;
-    item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&item.action.dataset.demoSlide!=='product');
+    item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&!['product','snapshot'].includes(item.action.dataset.demoSlide));
     const frame=item.media.querySelector('iframe');
     if(frame){frame.tabIndex=mobile.matches?-1:0;frame.style.pointerEvents=mobile.matches||frame.dataset.ready!=='true'?'none':'';}
     if(item.action.classList.contains('is-writeup-selected'))return;
@@ -120,7 +120,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     // Build the fixed camera slots before the expansion reveals any media.
     // Playback still waits until the expansion has finished.
     if(expanded&&item.visible&&!item.player&&item.config?.views?.length)item.player=createBannerPreview(item.canvas,item.config);
-    if(item.action.dataset.demoSlide!=='product'&&item.visible&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
+    if(!['product','snapshot'].includes(item.action.dataset.demoSlide)&&item.visible&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
       if(!item.player && item.config) {
         if(item.config.interactive) {
           const iframe=document.createElement('iframe');
@@ -379,7 +379,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     if(groups.size)technologies.replaceWith(related);
 
     readToggle.setAttribute('aria-controls',writeup.id);action.append(editorial,writeup);
-    const item={productActions,readArticle,action,wrapper,canvas,media,tools,inline,open,related,qa:inline.querySelector('.project-preview-qa'),trigger,title,headerObserver,setHeaderExpanded,name:project.title,slug:project.slug,focusedIntroduction:project.focusedIntroduction,focusedTitle:project.focusedTitle || project.title,panCleanup,config:project.banner,player:null,visible:false,expanded:false,editorial,editorialActions,writeup,writeupInner,readToggle,readLabel,writeupExpanded:false};
+    const item={productActions,readArticle,action,wrapper,canvas,media,tools,inline,open,related,qa:inline.querySelector('.project-preview-qa'),trigger,title,headerObserver,setHeaderExpanded,name:project.title,slug:project.slug,focusedIntroduction:project.focusedIntroduction,focusedDetails:project.focusedDetails,focusedTitle:project.focusedTitle || project.title,panCleanup,config:project.banner,player:null,visible:false,expanded:false,editorial,editorialActions,writeup,writeupInner,readToggle,readLabel,writeupExpanded:false};
     readToggle.addEventListener('click',()=>{resetMagnet();item.writeupExpanded=!item.writeupExpanded;updateWriteup(item,true);},{signal});
     items.push(item);arrangeProject(item);update(item);observer.observe(action);
     wrapper.addEventListener('transitionend',event=>{if(event.target===wrapper&&event.propertyName==='grid-template-rows')finishExpansion(item);},{signal});

@@ -292,7 +292,7 @@ async function startApp() {
         const focused=app.querySelector('main.is-project-focused .is-writeup-selected');
         if(!focused)return;
         const height=innerHeight;
-        const sections=[focused.querySelector('.project-heading'),focused.querySelector(':scope > .project-description'),focused.querySelector('.project-preview-expansion')];
+        const sections=[focused.querySelector('.project-heading'),focused.querySelector(':scope > .project-description'),focused.querySelector('.project-preview-expansion'),...focused.querySelectorAll('.project-approach-section')];
         const centers=sections.filter(Boolean).map((node,index)=>{
           const rect=node.getBoundingClientRect();
           return Math.max(0,scrollY+rect.top+(rect.height-height)/2-(index===0?32:0));

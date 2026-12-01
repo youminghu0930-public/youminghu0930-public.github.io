@@ -58,6 +58,53 @@
       "summary": "Smooth, accurate joint and club tracking for real-world golf analysis.",
       "overviewIntro": "AI-powered golf swing tracking.",
       "focusedIntroduction": "We built an AI-powered joint and club tracking model for Xview, our golf analysis app.\nIt turns complex swings into smooth, accurate trajectories that golfers can learn from.",
+      "focusedDetails": {
+        "title": "Approach",
+        "subsections": [
+          {
+            "title": "Why golf, and what it unlocks",
+            "text": "Golf’s established coaching criteria give us a practical test for AI motion analysis. Fast swings, motion blur, and occlusion make reliable tracking difficult; solving these challenges in everyday footage gives us a foundation for broader sports applications."
+          },
+          {
+            "title": "How the pieces fit together",
+            "text": "Four connected subprojects turn footage into reliable swing trajectories: improve body-joint estimates, combine body and club detection, recover blurred clubs, then smooth the resulting motion.",
+            "cards": [
+              {
+                "title": "Golf-specific pose estimation",
+                "target": "Body joints",
+                "text": "Adapt pose estimation to the positions and movement of a golf swing.",
+                "url": "https://youminghu0930-public.github.io/improving-golf-swing-pose-estimation/",
+                "image": "/materials/data/project-previews/approach-cards/pose-estimation.svg"
+              },
+              {
+                "title": "Model integration",
+                "target": "Body and club together",
+                "text": "Bring golfer and club detection into a unified tracking model.",
+                "url": "https://youminghu0930-public.github.io/integrating-golfer-club-detection-models/",
+                "image": "/materials/data/project-previews/approach-cards/model-integration.svg"
+              },
+              {
+                "title": "Blurry club detection",
+                "target": "Fast-moving clubs",
+                "text": "Improve club detection when fast motion makes its shape hard to see.",
+                "url": "https://youminghu0930-public.github.io/enhancing-blurry-club-recall/",
+                "image": "/materials/data/project-previews/approach-cards/blurry-club.svg"
+              },
+              {
+                "title": "Trajectory smoothing",
+                "target": "Consistent motion",
+                "text": "Reduce tracking noise while preserving meaningful changes through the swing.",
+                "url": "https://youminghu0930-public.github.io/trajectory-postprocessing/",
+                "image": "/materials/data/project-previews/approach-cards/trajectory-smoothing.svg"
+              }
+            ]
+          },
+          {
+            "title": "What comes next",
+            "text": "We’ll turn tracking results into metrics based on established golf-coaching criteria and explore LLM-generated guidance, connecting the movement we measure to improvements golfers can act on."
+          }
+        ]
+      },
       "overviewDetails": ["It tracks body joints and the club throughout a swing, producing smooth trajectories that make the motion easier to analyze."],
       "url": "https://youminghu0930-public.github.io/golf-swing-analysis-poc/",
       "linkLabel": "Explore 2D analysis →",

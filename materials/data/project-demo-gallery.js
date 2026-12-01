@@ -1,8 +1,9 @@
+import { createSpecialtySlides } from './project-specialty-slides.js';
 import { design } from '../../design-settings.js';
 // Product media is requested only after entering the focused project view.
 export function installDemoGallery(item,navigation,{signal}){
  const product=item.action.closest('.project').id==='golf-2d';
- const total=product?2:1;
+ const total=product?7:1;
  const productSlide=0;
  const credit=item.wrapper.querySelector('.project-footage-credit');
  const originalCredit=credit?[...credit.childNodes]:[];
@@ -17,7 +18,7 @@ export function installDemoGallery(item,navigation,{signal}){
  const panel=document.createElement('div');panel.className='project-product-videos';panel.hidden=true;
  const videos=[],panes=[];
  const heading=document.createElement('h3');heading.className='project-demo-heading';
- const titles=(product?['Xview — AI in Practice','AI Tracking Results']:['3D swing reconstruction']).map(text=>{
+ const titles=(product?['Xview — AI in Practice','AI Tracking Results',...Array(5).fill('Our Tracking Specialties')]:['3D swing reconstruction']).map(text=>{
   const span=document.createElement('span');span.textContent=text;heading.append(span);return span;
  });
  item.wrapper.insertBefore(heading,item.inline);
@@ -32,6 +33,41 @@ export function installDemoGallery(item,navigation,{signal}){
  const headingObserver=new ResizeObserver(fitHeading);headingObserver.observe(item.wrapper);
  document.fonts?.addEventListener('loadingdone',fitHeading,{signal});
 
+ const specialties=product?createSpecialtySlides(item.media,{signal}):null;
+ const explanation=document.createElement('p');explanation.className='project-demo-explanation';explanation.setAttribute('aria-live','polite');item.media.append(explanation);
+ const specialtySource=document.createElement('a');specialtySource.textContent='Footage source';specialtySource.target='_blank';specialtySource.rel='noopener noreferrer';
+ const overlayAnimations=new Map();
+ let subtitleAnimation=null,subtitleRevision=0;
+ function setSubtitle(text){
+  const revision=++subtitleRevision;
+  const opacity=Number(getComputedStyle(explanation).opacity);
+  const previous=explanation.textContent;
+  subtitleAnimation?.cancel();
+  const commit=()=>{
+   if(revision!==subtitleRevision)return;
+   explanation.textContent=text;explanation.classList.toggle('is-visible',Boolean(text));
+   if(text&&!reduced.matches)subtitleAnimation=explanation.animate([
+    {opacity:0,transform:'translateY(6px)'},
+    {opacity:1,transform:'translateY(0)'}
+   ],{duration:520,delay:previous?0:60,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+  };
+  if(previous&&previous!==text&&active&&!reduced.matches){
+   const fade=explanation.animate([{opacity,transform:'translateY(0)'},{opacity:0,transform:'translateY(-3px)'}],{duration:160,easing:'ease-out',fill:'both'});
+   subtitleAnimation=fade;
+   fade.finished.then(()=>{if(revision===subtitleRevision){fade.cancel();commit();}}).catch(()=>{});
+  }else commit();
+ }
+
+ function setOverlay(element,visible){
+  if(!element)return;
+  overlayAnimations.get(element)?.cancel();
+  if(visible){
+   const wasHidden=element.hidden;element.hidden=false;
+   if(wasHidden&&!reduced.matches)overlayAnimations.set(element,element.animate([{opacity:0},{opacity:1}],{duration:360,easing:'ease-in-out'}));
+  }else if(!element.hidden){
+   if(active&&!reduced.matches){const fade=element.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in-out'});overlayAnimations.set(element,fade);fade.finished.then(()=>{if(overlayAnimations.get(element)===fade){element.hidden=true;overlayAnimations.delete(element);}}).catch(()=>{});}else element.hidden=true;
+  }
+ }
  const slotLabels=['Product overview','Swing analysis demo','Coaching in practice'];
 
  const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`);
@@ -52,7 +88,7 @@ export function installDemoGallery(item,navigation,{signal}){
   }
   item.media.append(panel);
  }
- let active=false,index=0,transition=null;
+ let active=false,index=0;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  indicators.replaceChildren();
  const dots=Array.from({length:total},(_,i)=>{
@@ -73,37 +109,37 @@ export function installDemoGallery(item,navigation,{signal}){
  }
  function show(i){
   index=i;const productVisible=active&&product&&index===productSlide;
-  titles.forEach((title,n)=>{title.classList.toggle('is-current',n===i);title.setAttribute('aria-hidden',String(n!==i));});
-  item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&!productVisible);
+  const snapshotVisible=active&&product&&index>=2;
+  if(!snapshotVisible)setSubtitle('');
+  if(snapshotVisible){
+   specialtySource.removeAttribute('href');
+   specialties.show(index-2,entry=>{
+    setOverlay(panel,false);setOverlay(specialties.panel,true);
+    setSubtitle(entry.explanation);specialtySource.href=entry.creditUrl;
+   });
+  }else specialties?.hide();
+  if(heading.querySelector('.is-current')?.textContent!==titles[i]?.textContent)titles.forEach((title,n)=>{title.classList.toggle('is-current',n===i);title.setAttribute('aria-hidden',String(n!==i));});
+  item.media.toggleAttribute('data-lenis-prevent',!mobile.matches&&!productVisible&&!snapshotVisible);
   if(product&&credit){
    credit.classList.remove('is-open');
    const toggle=originalCredit.find(node=>node.matches?.('.project-credit-toggle'));
    toggle?.setAttribute('aria-expanded','false');
    const options=originalCredit.find(node=>node.matches?.('.project-credit-options'));if(options)options.inert=true;
-   credit.replaceChildren(...(productVisible?[productSource]:originalCredit));
+   credit.replaceChildren(...(productVisible?[productSource]:snapshotVisible?[specialtySource]:originalCredit));
   }
 
-  transition?.cancel();transition=null;
   item.inline.hidden=false;
-  if(productVisible){
-   const wasHidden=panel.hidden;panel.hidden=false;
-   if(wasHidden&&!reduced.matches)transition=panel.animate([{opacity:0},{opacity:1}],{duration:360,easing:'ease-in-out'});
-  }else if(!panel.hidden){
-   if(active&&!reduced.matches){
-    const fade=panel.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-in-out'});transition=fade;
-    fade.finished.then(()=>{if(transition===fade){panel.hidden=true;transition=null;}}).catch(()=>{});
-   }else panel.hidden=true;
-  }
-  item.action.dataset.demoSlide=productVisible?'product':'original';
-  if(productVisible)item.player?.pause();else if(active&&!document.hidden)item.player?.play();
-  previous.disabled=index===0;next.disabled=index===total-1;
+  if(!snapshotVisible){setOverlay(panel,productVisible);setOverlay(specialties?.panel,false);}
+  item.action.dataset.demoSlide=productVisible?'product':snapshotVisible?'snapshot':'original';
+  if(productVisible||snapshotVisible)item.player?.pause();else if(active&&!document.hidden)item.player?.play();
+  previous.disabled=total<2;next.disabled=total<2;
   count.textContent=`${index+1} / ${total}`;
   dots.forEach((dot,n)=>{dot.classList.toggle('is-current',n===index);dot.setAttribute('aria-pressed',String(n===index));});
   playback();
  }
- previous.addEventListener('click',()=>show(Math.max(0,index-1)),{signal});
- next.addEventListener('click',()=>show(Math.min(total-1,index+1)),{signal});
+ previous.addEventListener('click',()=>show((index-1+total)%total),{signal});
+ next.addEventListener('click',()=>show((index+1)%total),{signal});
  document.addEventListener('visibilitychange',playback,{signal});
  show(0);
- return {enter(){active=true;activeVideo=0;show(0);fitHeading();},leave(){active=false;show(0);},destroy(){active=false;headingObserver.disconnect();transition?.cancel();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();heading.remove();}};
+ return {enter(){active=true;activeVideo=0;show(0);fitHeading();},leave(){active=false;show(0);},destroy(){active=false;subtitleRevision++;subtitleAnimation?.cancel();headingObserver.disconnect();for(const animation of overlayAnimations.values())animation.cancel();specialties?.destroy();explanation.remove();for(const video of videos){video.pause();video.removeAttribute('src');video.load();}panel.remove();heading.remove();}};
 }
