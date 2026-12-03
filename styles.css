@@ -2517,3 +2517,16 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
  .portfolio-shell > .navigation-toggle:active,
  .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:active { scale:1; }
 }
+
+/* The mobile panel owns its slide; desktop navigator fades must not override it. */
+@media(max-width:1000px) {
+ .portfolio-shell > header > nav { transition:transform 320ms cubic-bezier(.22,1,.36,1),visibility 0s; will-change:transform; }
+ .portfolio-shell > header[data-expanded=false] > nav { transition:transform 280ms cubic-bezier(.4,0,.2,1),visibility 0s linear 280ms; }
+ .portfolio-shell > header > nav[data-dragging=true] { transition:none; }
+ .portfolio-shell > header[data-expanded=true] .menu-letter,
+ .portfolio-shell > header[data-expanded=false] .menu-letter { animation:none; opacity:1; }
+ .portfolio-shell > header[data-expanded=true] nav > a::after { animation:none; }
+}
+@media(max-width:1000px) and (prefers-reduced-motion:reduce) {
+ .portfolio-shell > header > nav,.portfolio-shell > header[data-expanded=false] > nav { transition:none; }
+}

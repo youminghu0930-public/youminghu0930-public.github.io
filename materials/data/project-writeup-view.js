@@ -48,7 +48,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
  let stopFocusedBackground=null,focusedOrnaments=null,focusedFilm=null;
  const baseTitle=document.title;
  let pendingURL=false;
- let selected=null,snapshot=null,busy=false,disposed=false,animation=null,backAnimation=null,navAnimation=null;
+ let selected=null,snapshot=null,busy=false,disposed=false,animation=null,backAnimation=null,navAnimation=null,filmAnimation=null;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  let scrollFrame=0;
  function drawSectionMotion(){
@@ -112,6 +112,10 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   const mobile=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches;
   // Translating the complete mobile document changes sticky and scroll-timeline
   // geometry while the overview is being restored. Crossfade a stable surface.
+  if(mobile&&out){
+   const film=main.parentElement.querySelector(':scope > .focused-film-background');
+   if(film){filmAnimation?.cancel();filmAnimation=film.animate([{opacity:getComputedStyle(film).opacity},{opacity:0}],{duration:300,easing:'cubic-bezier(.4,0,1,1)',fill:'both'});}
+  }
   const frames=mobile?(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}]):(out?[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(32px)'}]:[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}]);
   animation=main.animate(frames,{duration:out?300:440,easing:out?'cubic-bezier(.4,0,1,1)':'cubic-bezier(.2,.7,.25,1)',fill:'both'});
   await animation.finished.catch(()=>{});
@@ -137,6 +141,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   if(busy||disposed)return;
   const activeElement=document.activeElement;
   const transferFocus=activeElement?.matches(':focus-visible')&&(activeElement===item?.readArticle||activeElement===selected?.back);
+  if(matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches&&header?.dataset.expanded==='true')navigationControls.find(control=>control!==nav)?.click();
   busy=true;cards.inert=true;main.classList.add('is-project-switching');header?.classList.add('is-project-nav-switching');
   const returning=!item,origin=selected;
   if(item)snapshot={scroll:scrollY,expanded:item.writeupExpanded,hidden:items.map(entry=>[entry.action.closest('.project'),entry.action.closest('.project').hidden]),controls:navigationControls.map(control=>[control,control.inert])};
@@ -197,6 +202,7 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    const heading=item.action.querySelector('.project-heading');
    focusedOrnaments?.destroy();focusedOrnaments=installOrnamentScene({hero:heading,createOrnament,kinds:['star','bolt'],design,textAnchor:true});
   }
+  filmAnimation?.cancel();filmAnimation=null;
   await fade(false);if(disposed)return;
   animation?.cancel();focusedOrnaments?.resetScrollBaseline();
   animation?.cancel();animation=null;navAnimation?.cancel();navAnimation=null;header?.classList.remove('is-project-nav-switching');main.classList.remove('is-project-switching');cards.inert=false;busy=false;
@@ -236,5 +242,5 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
   if(!selected)return;
   restore();main.dispatchEvent(new Event('project-content-change'));
  },{capture:true,signal});
- return()=>{disposed=true;focusedFilm?.destroy();focusedOrnaments?.destroy();navAnimation?.cancel();header?.classList.remove('is-project-nav-switching');restoreNavigation();stopFocusedBackground?.();cancelAnimationFrame(scrollFrame);animation?.cancel();backAnimation?.cancel();cards.inert=false;main.classList.remove('is-project-focused','is-project-switching');for(const [control,inert] of snapshot?.controls||[])control.inert=inert;for(const item of items){item.detailDraft?.destroy();item.demoGallery.destroy();item.back.remove();}};
+ return()=>{disposed=true;filmAnimation?.cancel();focusedFilm?.destroy();focusedOrnaments?.destroy();navAnimation?.cancel();header?.classList.remove('is-project-nav-switching');restoreNavigation();stopFocusedBackground?.();cancelAnimationFrame(scrollFrame);animation?.cancel();backAnimation?.cancel();cards.inert=false;main.classList.remove('is-project-focused','is-project-switching');for(const [control,inert] of snapshot?.controls||[])control.inert=inert;for(const item of items){item.detailDraft?.destroy();item.demoGallery.destroy();item.back.remove();}};
 }
