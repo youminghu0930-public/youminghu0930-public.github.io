@@ -53,14 +53,10 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
  let scrollFrame=0;
  function drawSectionMotion(){
   scrollFrame=0;if(!selected||disposed)return;
-  focusedFilm?.update();
   const height=window.visualViewport?.height||innerHeight;
   const mobileApproach=matchMedia(`(max-width: ${design.mobileBreakpoint})`).matches;
-  if(sectionLinks.length){
-   let active=sectionLinks[0];
-   for(const entry of sectionLinks)if(entry.section.getBoundingClientRect().top<=height*.5)active=entry;
-   for(const entry of sectionLinks){if(entry===active)entry.link.setAttribute('aria-current','location');else entry.link.removeAttribute('aria-current');}
-  }
+  let activeSection=sectionLinks[0];
+  for(const entry of sectionLinks)if(entry.section.getBoundingClientRect().top<=height*.5)activeSection=entry;
   const sections=[
    [selected.action.querySelector('.project-heading'),'.project-title-text'],
    [selected.action.querySelector(':scope > .project-description'),'.project-overview-summary'],
@@ -80,11 +76,14 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    const bottom=Math.max(...bounds.map(rect=>rect.bottom));
    return {selector,nodes,top,bottom};
   });
+  focusedFilm?.update();
+  for(const entry of sectionLinks){if(entry===activeSection){if(entry.link.getAttribute('aria-current')!=='location')entry.link.setAttribute('aria-current','location');}else if(entry.link.hasAttribute('aria-current'))entry.link.removeAttribute('aria-current');}
+  const setMotion=(node,key,value)=>{if(node.style.getPropertyValue(key)!==value)node.style.setProperty(key,value);};
   for(const {selector,nodes,top,bottom} of measurements){
    if(selector==='.project-overview-summary'){
     const distance=Math.abs((top+bottom)/2-height/2);
     const highlight=reduced.matches?1:ease(clamp((height*.22-distance)/(height*.14)));
-    nodes.forEach(node=>node.style.setProperty('--focus-introduction-white',`${highlight*100}%`));
+    nodes.forEach(node=>setMotion(node,'--focus-introduction-white',`${highlight*100}%`));
    }
    const entering=ease(clamp((height*.95-top)/(height*.35)));
    // The mobile sticky heading owns the outgoing fade; avoid a competing block fade.
@@ -92,8 +91,8 @@ export function installWriteupView({main,items,signal,arrangeProject,updateWrite
    const opacity=reduced.matches?1:entering*leaving;
    const shift=reduced.matches?0:(1-entering)*24-(1-leaving)*24;
    for(const node of nodes){
-    node.style.setProperty('--focus-section-opacity',String(opacity));
-    node.style.setProperty('--focus-section-shift',`${shift}px`);
+    setMotion(node,'--focus-section-opacity',String(opacity));
+    setMotion(node,'--focus-section-shift',`${shift}px`);
    }
   }
  }

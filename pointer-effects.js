@@ -98,12 +98,12 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
       if (direct && Math.hypot(from.x-x,from.y-y)<.5) return;
       const offset=new DOMPoint(from.x-x,from.y-y).matrixTransform(inverse);
       const keyframes=direct ? [
-        {transform:`translate(${offset.x}px, ${offset.y}px)`,borderColor:cornerColor},
-        {transform:'translate(0, 0)',borderColor:cornerColor}
+        {transform:`translate(${offset.x}px, ${offset.y}px)`},
+        {transform:'translate(0, 0)'}
       ] : [
-        {transform:`translate(${from.x - x}px, ${from.y - y}px)`,borderColor:cornerColor,offset:0},
-        {transform:`translate(${center.x - x}px, ${center.y - y}px) scale(1)`,borderColor:cornerColor,offset:options.cursorGatherOffset},
-        {transform:'translate(0, 0) scale(1)',borderColor:cornerColor,offset:1}
+        {transform:`translate(${center.x - x}px, ${center.y - y}px) scale(.65)`,opacity:0,offset:0},
+        {transform:`translate(${center.x - x}px, ${center.y - y}px) scale(1)`,opacity:1,offset:.08},
+        {transform:'translate(0, 0) scale(1)',opacity:1,offset:1}
       ];
       flights.push(corner.animate(keyframes,{duration:options.cursorFlightDuration,delay:direct?0:index*options.cursorFlightStagger,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'}));
     });
@@ -237,7 +237,7 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     // cached on composited corner layers while their transform is animating.
     const nextColor = getComputedStyle(frame).color;
     if (cornerColor !== nextColor) {
-      stopFlights();
+      // Color updates must not cancel the independent corner expansion.
       cornerColor = nextColor;
       for (const corner of corners) corner.style.borderColor = nextColor;
     }
@@ -265,22 +265,29 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     target = next;
     if (target) targetObserver.observe(target);
   }
-  function retarget(animate = false) {
-    if (!pointer || pointer.touch || cursor.hidden) return;
+  function retarget() {
+    if (backgroundOnly || !pointer || pointer.touch || cursor.hidden) return;
     const hit = document.elementFromPoint(pointer.x, pointer.y);
     if (hit instanceof HTMLIFrameElement && !hit.closest('[data-cursor-target]')) { hide(); return; }
     const next = resolveTarget(hit);
     const changed = next !== target;
     const direct = Boolean(target);
-    const shouldAnimate = animate || direct;
-    const previous = changed && shouldAnimate ? corners.map(corner => {
+    const shouldAnimate = Boolean(next);
+    const previous = changed && direct && next ? corners.map(corner => {
       const rect = corner.getBoundingClientRect();
       return {x:rect.left + rect.width / 2, y:rect.top + rect.height / 2};
     }) : [];
     if (changed) stopFlights();
     setTarget(next);
+    if(!next){
+      if(cursor.dataset.link!=='false')cursor.dataset.link='false';
+      // Retain lightweight hit testing for targets moving under a still mouse,
+      // without positioning or styling an invisible decorative cursor.
+      if(!trackingFrame)trackingFrame=requestAnimationFrame(track);return;
+    }
     position();
     if (changed && shouldAnimate) flyToTarget(previous, direct);
+    if(!trackingFrame)trackingFrame=requestAnimationFrame(track);
   }
   function track() {
     trackingFrame = 0;
@@ -288,7 +295,6 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     // Layout/hover animations can move controls beneath a stationary pointer.
     // Use the same physical hit test as pointer movement on every visible frame.
     retarget();
-    if (pointer && !cursor.hidden) trackingFrame = requestAnimationFrame(track);
   }
   function refreshTarget() {
     if (fine.matches && !reduced.matches) retarget();
@@ -303,8 +309,7 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     updateMagnets(event.clientX, event.clientY);
     cursor.hidden = false;
     // event.target may be a captured pointer's old control; never use it for color.
-    retarget(true);
-    if (pointer && !cursor.hidden && !trackingFrame) trackingFrame = requestAnimationFrame(track);
+    retarget();
     draw();
   }
   function updateTouch(event) {
@@ -346,7 +351,9 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     const bounds=iframe.getBoundingClientRect();
     move({clientX:bounds.left+x,clientY:bounds.top+y,pointerType});
   },{signal});
-  window.addEventListener('scroll', () => { resetMagnets(); stopFlights(); refreshTarget(); }, {passive:true, signal});
+  // Momentum can continue after hover begins; keep the expansion alive while
+  // repositioning its target. Target changes still cancel their own old flights.
+  window.addEventListener('scroll', () => { resetMagnets(); refreshTarget(); }, {passive:true, signal});
   window.addEventListener('resize', refreshTarget, {passive:true, signal});
   window.addEventListener('skills-cooldownchange', refreshTarget, {signal});
   window.addEventListener('blur', hide, {signal});

@@ -45,10 +45,11 @@ export function installOrnamentDrag({button:wrapper,getBounds=()=>null,getAreaTo
   function stop(){cancelAnimationFrame(frame);frame=0;lastTime=0;velocity={x:0,y:0};}
   function tick(now){
     frame=0;inTick=true;
-    const elapsed=Math.max(0,now-lastTime)/1000;lastTime=now;
+    // Bound catch-up work after a stalled frame or a background tab resumes.
+    const elapsed=Math.min(.05,Math.max(0,now-lastTime)/1000);lastTime=now;
     // Small physics steps keep spring and wall collisions stable after slow frames.
     const stepSize=Math.min(1/120,getRadius()/Math.max(1,Math.hypot(velocity.x,velocity.y))/2);
-    const steps=Math.max(1,Math.ceil(elapsed/stepSize)),dt=elapsed/steps;
+    const steps=Math.min(24,Math.max(1,Math.ceil(elapsed/stepSize))),dt=elapsed/steps;
     const {tempo}=verticalResponse();
     for(let i=0;i<steps;i++){
       simulationTime=now-(steps-i-1)*dt*1000;

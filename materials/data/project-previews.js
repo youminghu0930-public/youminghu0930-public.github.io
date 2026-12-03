@@ -93,6 +93,45 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     clearTimeout(item.expansionTimer);item.wrapper.classList.remove('is-animating');
     update(item);
   }
+  let lastScrollActivity=-Infinity;
+  window.addEventListener('scroll',()=>{lastScrollActivity=performance.now();},{passive:true,signal});
+  const isPlaybackVisible=item=>item.visible&&(!item.action.classList.contains('is-writeup-selected')||item.demoInView);
+  function prepareInteractive(item){
+    if(item.player||signal.aborted)return;
+    const iframe=document.createElement('iframe');
+    iframe.title='Interactive Golf True 3D preview';iframe.src=item.config.interactive;
+    iframe.className='project-interactive-frame';iframe.allow='autoplay';iframe.tabIndex=mobile.matches?-1:0;
+    // Safari may suspend frame callbacks in a fully transparent iframe.
+    // Keep the frame visible so initialization can finish; its own scene
+    // draws only after geometry and metrics have been initialized.
+    iframe.style.opacity='1';iframe.style.pointerEvents='none';
+    item.media.append(iframe);
+    const visibility=visible=>iframe.contentWindow?.postMessage({type:'preview-visibility',visible:visible&&iframe.dataset.ready==='true'},location.origin);
+    const ready=event=>{
+      if(event.origin!==location.origin||event.source!==iframe.contentWindow||event.data?.type!=='preview-ready')return;
+      iframe.dataset.ready='true';iframe.style.opacity='1';iframe.style.pointerEvents=mobile.matches?'none':'';
+      visibility(isPlaybackVisible(item)&&item.renderedExpanded&&!document.hidden&&!item.wrapper.classList.contains('is-animating'));
+    };
+    window.addEventListener('message',ready,{signal});
+    iframe.addEventListener('load',()=>visibility(isPlaybackVisible(item)&&item.renderedExpanded&&!document.hidden&&!item.wrapper.classList.contains('is-animating')),{signal});
+    item.player={play:()=>visibility(true),pause:()=>visibility(false),destroy:()=>iframe.remove()};
+
+  }
+  function queueInteractivePreparation(item){
+    if(item.player||item.prepareTimer||item.prepareIdle||!item.config?.interactive)return;
+    item.prepareTimer=setTimeout(()=>{
+      item.prepareTimer=0;
+      if(signal.aborted||document.hidden||item.action.closest('[hidden]')||(!item.visible&&!item.nearby))return;
+      if(performance.now()-lastScrollActivity<180){queueInteractivePreparation(item);return;}
+      const prepare=()=>{
+        item.prepareIdle=0;
+        if(signal.aborted||document.hidden||item.action.closest('[hidden]'))return;
+        if(performance.now()-lastScrollActivity<180){queueInteractivePreparation(item);return;}
+        prepareInteractive(item);update(item);
+      };
+      if(window.requestIdleCallback)item.prepareIdle=requestIdleCallback(prepare,{timeout:1200});else prepare();
+    },200);
+  }
   function update(item) {
     const expanded=true;
     const changed=item.renderedExpanded!==undefined&&item.renderedExpanded!==expanded;
@@ -120,26 +159,10 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
     // Build the fixed camera slots before the expansion reveals any media.
     // Playback still waits until the expansion has finished.
     if(expanded&&item.visible&&!item.player&&item.config?.views?.length)item.player=createBannerPreview(item.canvas,item.config);
-    if(!['product','snapshot'].includes(item.action.dataset.demoSlide)&&item.visible&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
+    if(!['product','snapshot'].includes(item.action.dataset.demoSlide)&&isPlaybackVisible(item)&&!document.hidden&&(item.config?.interactive||(expanded&&!item.wrapper.classList.contains('is-animating')))) {
       if(!item.player && item.config) {
         if(item.config.interactive) {
-          const iframe=document.createElement('iframe');
-          iframe.title='Interactive Golf True 3D preview';iframe.src=item.config.interactive;
-          iframe.className='project-interactive-frame';iframe.allow='autoplay';iframe.tabIndex=mobile.matches?-1:0;
-          // Safari may suspend frame callbacks in a fully transparent iframe.
-          // Keep the frame visible so initialization can finish; its own scene
-          // draws only after geometry and metrics have been initialized.
-          iframe.style.opacity='1';iframe.style.pointerEvents='none';
-          item.media.append(iframe);
-          const visibility=visible=>iframe.contentWindow?.postMessage({type:'preview-visibility',visible:visible&&iframe.dataset.ready==='true'},location.origin);
-          const ready=event=>{
-            if(event.origin!==location.origin||event.source!==iframe.contentWindow||event.data?.type!=='preview-ready')return;
-            iframe.dataset.ready='true';iframe.style.opacity='1';iframe.style.pointerEvents=mobile.matches?'none':'';
-            visibility(item.visible&&item.renderedExpanded&&!document.hidden&&!item.wrapper.classList.contains('is-animating'));
-          };
-          window.addEventListener('message',ready,{signal});
-          iframe.addEventListener('load',()=>visibility(item.visible&&item.renderedExpanded&&!document.hidden&&!item.wrapper.classList.contains('is-animating')),{signal});
-          item.player={play:()=>visibility(true),pause:()=>visibility(false),destroy:()=>iframe.remove()};
+          queueInteractivePreparation(item);
         } else item.player=createBannerPreview(item.canvas,item.config);
       }
       if(expanded&&!item.wrapper.classList.contains('is-animating'))item.player?.play();else item.player?.pause();
@@ -472,9 +495,13 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
   window.visualViewport?.addEventListener('resize',scheduleCenterHighlight,{passive:true,signal});
   window.visualViewport?.addEventListener('scroll',scheduleCenterHighlight,{passive:true,signal});
   scheduleCenterHighlight();
-  const refresh=()=>{for(const item of items){arrangeProject(item);update(item);}scheduleRowLayout();scheduleCenterHighlight();};
+  const warmObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries){const item=items.find(item=>item.action===entry.target);if(!item)continue;item.nearby=entry.isIntersecting;if(item.nearby&&!navigator.connection?.saveData)queueInteractivePreparation(item);}
+  },{rootMargin:'600px 0px'});
+  for(const item of items)if(item.config?.interactive)warmObserver.observe(item.action);
+  const refresh=()=>{for(const item of items){arrangeProject(item);update(item);if(item.nearby&&!navigator.connection?.saveData)queueInteractivePreparation(item);}scheduleRowLayout();scheduleCenterHighlight();};
   mobile.addEventListener('change',refresh,{signal});
   document.addEventListener('visibilitychange',refresh,{signal});
   main.addEventListener('project-content-change',refresh,{signal});
-  return ()=>{stopWriteupView();cancelAnimationFrame(centerFrame);centerObserver.disconnect();filterObserver.disconnect();cancelAnimationFrame(rowLayoutFrame);rowLayoutObserver.disconnect();observer.disconnect();controller.abort();for(const item of items){clearTimeout(item.expansionTimer);item.writeupAnimation?.cancel();item.player?.destroy();item.panCleanup();item.headerObserver.disconnect();item.wrapper.remove();item.tools.remove();item.trigger.remove();item.qa?.remove();item.open.remove();item.action.classList.remove('is-preview-expanded','is-center-highlighted','has-native-scroll-highlight');}};
+  return ()=>{warmObserver.disconnect();stopWriteupView();cancelAnimationFrame(centerFrame);centerObserver.disconnect();filterObserver.disconnect();cancelAnimationFrame(rowLayoutFrame);rowLayoutObserver.disconnect();observer.disconnect();controller.abort();for(const item of items){clearTimeout(item.prepareTimer);if(item.prepareIdle&&window.cancelIdleCallback)cancelIdleCallback(item.prepareIdle);clearTimeout(item.expansionTimer);item.writeupAnimation?.cancel();item.player?.destroy();item.panCleanup();item.headerObserver.disconnect();item.wrapper.remove();item.tools.remove();item.trigger.remove();item.qa?.remove();item.open.remove();item.action.classList.remove('is-preview-expanded','is-center-highlighted','has-native-scroll-highlight');}};
 }

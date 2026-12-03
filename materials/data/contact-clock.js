@@ -5,7 +5,7 @@ export function installContactClock(main){
  const seconds=clock.querySelector('.contact-clock-seconds'),fraction=clock.querySelector('.contact-clock-fraction');
  const zone=clock.dataset.zone||'Asia/Taipei';
  const formatter=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
- const update=()=>{if(document.hidden)return;const now=new Date();seconds.textContent=formatter.format(now);fraction.textContent=`.${String(Math.floor(now.getMilliseconds()/10)).padStart(2,'0')}`;clock.dateTime=now.toISOString();};
+ const update=()=>{if(document.hidden)return;const now=new Date(),whole=formatter.format(now),part=`.${String(Math.floor(now.getMilliseconds()/10)).padStart(2,'0')}`;if(seconds.textContent!==whole)seconds.textContent=whole;if(fraction.textContent!==part)fraction.textContent=part;clock.dateTime=now.toISOString();};
  const decoration=main.querySelector('.contact-decorations');
  const location=decoration?.querySelector('.contact-location-intro');
  const measure=document.createElement('canvas').getContext('2d');

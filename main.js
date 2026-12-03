@@ -55,17 +55,9 @@ function installScrollMotion(main) {
     let settling = false;
     const height = innerHeight;
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - height);
-    if (timelineRails.length) {
-      const readingLine = height * settings.timelineReadingPosition;
-      timelineRails.forEach(segment => {
-        const rail = segment.getBoundingClientRect();
-        const progress = media.matches ? 1 : clamp((readingLine - rail.top) / Math.max(1, rail.height));
-        segment.style.setProperty('--timeline-progress', String(progress));
-      });
-      markers.forEach(marker => {
-        marker.dataset.reached = String(media.matches || marker.getBoundingClientRect().top <= readingLine);
-      });
-    }
+    const readingLine=height*settings.timelineReadingPosition;
+    const railProgress=timelineRails.map(segment=>{const rect=segment.getBoundingClientRect();return media.matches?1:clamp((readingLine-rect.top)/Math.max(1,rect.height));});
+    const markerReached=markers.map(marker=>media.matches||marker.getBoundingClientRect().top<=readingLine);
     // Read all bounds before writing, subtracting our own offset to avoid feedback.
     const bounds = items.map(item => {
       const inactive=item.projectFragment&&(mobile.matches?item.projectRow:!item.projectRow);
@@ -77,6 +69,8 @@ function installScrollMotion(main) {
       const revealHeight = rect.height - (writeup?.getBoundingClientRect().height || 0);
       return {top:rect.top - item.offset, bottom:rect.bottom - item.offset, revealHeight};
     });
+    timelineRails.forEach((segment,index)=>segment.style.setProperty('--timeline-progress',String(railProgress[index])));
+    markers.forEach((marker,index)=>{const reached=String(markerReached[index]);if(marker.dataset.reached!==reached)marker.dataset.reached=reached;});
     items.forEach((item, index) => {
       // The filter animates the outer card. Clear any earlier scroll-reveal
       // fade/offset instead of freezing it on a row moving into the viewport.
@@ -254,9 +248,12 @@ async function startApp() {
   function updateScrollbar() {
     const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     const progress = limit ? Math.max(0, Math.min(1, scrollY / limit)) : 0;
-    scrollRail.hidden = limit <= 1 || document.body.style.overflow === 'hidden';
-    scrollRail.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-    scrollThumb.style.height = `${progress>0?Math.max(scrollRail.clientWidth,scrollRail.clientHeight*progress):0}px`;
+    const hidden=limit<=1||document.body.style.overflow==='hidden';
+    if(scrollRail.hidden!==hidden)scrollRail.hidden=hidden;
+    const trackHeight=scrollRail.clientHeight,trackWidth=scrollRail.clientWidth;
+    const value=String(Math.round(progress*100));
+    if(scrollRail.getAttribute('aria-valuenow')!==value)scrollRail.setAttribute('aria-valuenow',value);
+    scrollThumb.style.setProperty('--scroll-thumb-height',`${progress>0?Math.max(trackWidth,trackHeight*progress):0}px`);
   }
   function seekScrollbar(event) {
     const rect = scrollRail.getBoundingClientRect();
@@ -288,7 +285,9 @@ async function startApp() {
   window.addEventListener('resize', updateScrollbar);
   const menu = installNavigation();
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let smoothScroll;
+  let smoothScroll,focusedScrollGeometry=null;
+  const invalidateScrollGeometry=()=>{focusedScrollGeometry=null;};
+  const scrollGeometryObserver=new ResizeObserver(invalidateScrollGeometry);scrollGeometryObserver.observe(app);
   function configureScrolling() {
     smoothScroll?.destroy();
     smoothScroll = reducedMotion.matches ? null : new Lenis({
@@ -297,14 +296,14 @@ async function startApp() {
       virtualScroll:data=>{
         if(data.event.type!=='wheel'||data.event.ctrlKey||!data.deltaY)return;
         const focused=app.querySelector('main.is-project-focused .is-writeup-selected');
-        if(!focused)return;
+        if(!focused||focused.closest('.is-project-switching'))return;
         const height=innerHeight;
-        const sections=[focused.querySelector('.project-heading'),focused.querySelector(':scope > .project-description'),focused.querySelector('.project-preview-expansion'),...focused.querySelectorAll('.project-approach-section')];
-        const centers=sections.filter(Boolean).map((node,index)=>{
-          const rect=node.getBoundingClientRect();
-          return Math.max(0,scrollY+rect.top+(rect.height-height)/2-(index===0?32:0));
-        });
-        data.deltaY=magneticScrollDelta(data.deltaY,smoothScroll.targetScroll,centers,height);
+        if(!focusedScrollGeometry||focusedScrollGeometry.node!==focused||focusedScrollGeometry.height!==height||focusedScrollGeometry.width!==innerWidth){
+          const sections=[focused.querySelector('.project-heading'),focused.querySelector(':scope > .project-description'),focused.querySelector('.project-preview-expansion'),...focused.querySelectorAll('.project-approach-section')];
+          const centers=sections.filter(Boolean).map((node,index)=>{const rect=node.getBoundingClientRect();return Math.max(0,scrollY+rect.top+(rect.height-height)/2-(index===0?32:0));});
+          focusedScrollGeometry={node:focused,height,width:innerWidth,centers};
+        }
+        data.deltaY=magneticScrollDelta(data.deltaY,smoothScroll.targetScroll,focusedScrollGeometry.centers,height);
       },
       // Let ResizeObserver track content size instead of reading it on every frame.
       naiveDimensions: false,
@@ -741,8 +740,9 @@ async function startApp() {
       else window.scrollTo({top:event.detail.top,behavior:'instant'});
     };
     main.addEventListener('project-section-navigate',navigateProjectSection);
+    main.addEventListener('project-content-change',invalidateScrollGeometry);
     const stopScrollMotion = installScrollMotion(main);
-    cleanup = () => { main.removeEventListener('project-section-navigate',navigateProjectSection);stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
+    cleanup = () => { invalidateScrollGeometry();main.removeEventListener('project-content-change',invalidateScrollGeometry);main.removeEventListener('project-section-navigate',navigateProjectSection);stopContactClock(); stopContactLasers(); stopProjectPreviews(); stopSkills(); stopScrollMotion(); stopEntrance?.(); stopPointer?.(); landing.destroy(); };
     currentRoute = route;
     updateScrollbar();
     menu.close();
@@ -809,6 +809,7 @@ async function startApp() {
     smoothScroll?.destroy();
     scrollLockObserver.disconnect();
     scrollbarObserver.disconnect();
+    scrollGeometryObserver.disconnect();
     window.removeEventListener('scroll', updateScrollbar);
     window.removeEventListener('resize', updateScrollbar);
     reducedMotion.removeEventListener('change', configureScrolling);

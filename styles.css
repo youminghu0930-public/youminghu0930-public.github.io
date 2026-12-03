@@ -178,7 +178,9 @@ body:has(.portfolio-shell) { overflow-x:clip; }
 .brand-name { font-size:.9rem; font-weight:600; }
 
 /* Rotation is independent of pointer translation, so tracking remains immediate. */
-.pointer-diamond[data-link=false] .cursor-rotor { animation:cursor-spin 8s linear infinite; }
+/* Keep hover frames, without a decorative cursor following empty space. */
+.pointer-diamond:not([data-link=true]) .cursor-frame { visibility:hidden; }
+.pointer-diamond[data-link=false] .cursor-rotor { animation:none; }
 @keyframes cursor-spin { from { transform:rotate(45deg); } to { transform:rotate(calc(45deg + 360deg)); } }
 @media (prefers-reduced-motion:reduce) {
  .pointer-diamond .cursor-rotor { animation:none; }
@@ -507,7 +509,7 @@ html.custom-page-scrollbar { scrollbar-width:none; }
 html.custom-page-scrollbar::-webkit-scrollbar { display:none; }
 .page-scrollbar { position:fixed; z-index:19; right:5px; top:50%; transform:translateY(-50%); width:6px; height:100px; border-radius:999px; background:rgb(255 255 255 / 5%); touch-action:none; cursor:pointer; }
 .page-scrollbar[hidden] { display:none; }
-.page-scrollbar-thumb { width:100%; height:0; border-radius:inherit; background:var(--accent); pointer-events:none; }
+.page-scrollbar-thumb { width:100%; height:100%; border-radius:inherit; background:var(--accent); clip-path:inset(0 0 calc(100% - var(--scroll-thumb-height,0px)) 0 round 999px); pointer-events:none; }
 .page-scrollbar:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
 
 /* Homepage experience: a stable spine with a scroll-linked green progression. */
