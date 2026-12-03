@@ -2490,3 +2490,29 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Keep live overview preview layout and paint within its own surface. */
 .portfolio-shell .work-page .projects:not(.is-writeup-view) .project-preview-media { contain:layout paint; }
+
+/* Mobile navigation shows the full touch target without a heavy button border. */
+@media(max-width:{{mobileBreakpoint}}) {
+ .portfolio-shell > .navigation-toggle,
+ .portfolio-shell > .navigation-toggle:is(:hover,:active,[aria-expanded=true]),
+ .portfolio-shell:has(> main.is-project-focused) > .navigation-toggle,
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  min-height:44px; height:44px; padding:10px 14px; border:0; border-radius:999px;
+  background:rgb(255 255 255 / 5.5%); color:{{HeadingColor}}; font-weight:500;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition:background-color 160ms ease,color 160ms ease,scale 120ms ease;
+ }
+ .portfolio-shell > .navigation-toggle,
+ .portfolio-shell:has(> main.is-project-focused) > .navigation-toggle { top:20px; right:{{MainHeaderDataExpandedFalseMainMarginInline}}; min-width:104px; width:auto; }
+ .portfolio-shell > .navigation-toggle:active,
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:active { background:rgb(255 255 255 / 12%); scale:.97; transition-duration:60ms; }
+ .portfolio-shell > .navigation-toggle:focus-visible,
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+}
+@media(max-width:{{mobileBreakpoint}}) and (prefers-reduced-motion:reduce) {
+ .portfolio-shell > .navigation-toggle,
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back { transition:none; }
+ .portfolio-shell > .navigation-toggle:active,
+ .portfolio-shell:has(> main.is-project-focused) > header > .project-writeup-back:active { scale:1; }
+}
