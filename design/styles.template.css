@@ -2487,3 +2487,6 @@ html:has(.contact-page),body:has(.contact-page) { height:100%; overflow:hidden; 
 
 /* Scroll restoration owns anchoring while overview/focus surfaces are hidden. */
 .portfolio-shell > main.work-page.is-project-switching { overflow-anchor:none; }
+
+/* Keep live overview preview layout and paint within its own surface. */
+.portfolio-shell .work-page .projects:not(.is-writeup-view) .project-preview-media { contain:layout paint; }

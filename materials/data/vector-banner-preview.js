@@ -13,6 +13,9 @@ export function createVectorBannerPreview(placeholder,config,edges){
   root.append(video,svg);placeholder.replaceWith(root);
   let pose,timing,wanted=false,disposed=false,loading,motionLoading,frame=0,lastKey='',transition;
   let clock=0,videoFrame=0,finished=false;
+  let renderWidth=root.clientWidth;
+  const sizeObserver=new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(width===renderWidth)return;renderWidth=width;lastKey='';if(pose&&timing)draw();});sizeObserver.observe(root);
+  const clubEdges=edges.filter(([a])=>a.startsWith('golf_club_'));
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const settings={...design.effects};
   const poseScale=config.poseScale||1;
@@ -24,9 +27,8 @@ export function createVectorBannerPreview(placeholder,config,edges){
   function draw(){
     if(!timing||disposed)return;
     let index=0;while(index+1<timing.times.length&&timing.times[index+1]<=clock)index++;
-    root.dataset.frame=String(index);
-    const unit=timing.width/Math.max(1,root.clientWidth),key=`${index}:${unit}`;
-    if(key===lastKey)return;lastKey=key;
+    const unit=timing.width/Math.max(1,renderWidth),key=`${index}:${unit}`;
+    if(key===lastKey)return;lastKey=key;root.dataset.frame=String(index);
     const points=pose.pred[index];if(!points)return;
     const radius=settings.projectBannerJointRadius*unit;
     const jointIndex=new Map(pose.joints.map((name,i)=>[name,i]));
@@ -36,7 +38,7 @@ export function createVectorBannerPreview(placeholder,config,edges){
     history.forEach((sample,i)=>{
       const age=(i+1)/history.length,color=`hsl(${240*(1-i/Math.max(1,history.length-1))} 90% 62%)`;
       const opacity=settings.projectBannerHistoryOpacity*age**2;
-      for(const [a,b] of edges.filter(([a])=>a.startsWith('golf_club_'))){const p=get(sample,a),q=get(sample,b);if(usable(p)&&usable(q))historyShapes.push(line(p,q,color,settings.projectBannerGhostWidth*unit,opacity));}
+      for(const [a,b] of clubEdges){const p=get(sample,a),q=get(sample,b);if(usable(p)&&usable(q))historyShapes.push(line(p,q,color,settings.projectBannerGhostWidth*unit,opacity));}
       for(const name of settings.projectBannerTrailJoints){
         const p=get(sample,name),last=previous.get(name);
         if(usable(p)){
@@ -67,7 +69,8 @@ export function createVectorBannerPreview(placeholder,config,edges){
   }
   function tick(){
     frame=0;if(!wanted||disposed)return;
-    if(!video.requestVideoFrameCallback)clock=video.currentTime;
+    if(video.requestVideoFrameCallback)return;
+    clock=video.currentTime;
     draw();frame=requestAnimationFrame(tick);
   }
   function followVideo(){
@@ -123,8 +126,8 @@ export function createVectorBannerPreview(placeholder,config,edges){
   }
   return {
     prepare:load,
-    play(){wanted=true;if(finished||video.ended)restart();loadMotion().then(()=>{if(!wanted||disposed)return;if(!video.src&&!reduced){video.src=config.video;video.load();}startVideo();});if(!frame)frame=requestAnimationFrame(tick);},
+    play(){wanted=true;if(finished||video.ended)restart();loadMotion().then(()=>{if(!wanted||disposed)return;if(!video.src&&!reduced){video.src=config.video;video.load();}startVideo();});if(!video.requestVideoFrameCallback&&!frame)frame=requestAnimationFrame(tick);},
     pause(){wanted=false;video.pause();if(videoFrame)video.cancelVideoFrameCallback(videoFrame);videoFrame=0;cancelAnimationFrame(frame);frame=0;},
-    destroy(){disposed=true;wanted=false;controller.abort();cancelAnimationFrame(frame);if(videoFrame)video.cancelVideoFrameCallback(videoFrame);video.pause();video.removeAttribute('src');video.load();root.remove();}
+    destroy(){disposed=true;wanted=false;sizeObserver.disconnect();controller.abort();cancelAnimationFrame(frame);if(videoFrame)video.cancelVideoFrameCallback(videoFrame);video.pause();video.removeAttribute('src');video.load();root.remove();}
   };
 }

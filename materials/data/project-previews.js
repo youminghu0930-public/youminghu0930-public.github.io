@@ -462,7 +462,7 @@ export function installProjectPreviews(main, projects, {setScrollPosition}={}) {
       highlights.forEach((node,index)=>{const fill=Math.min(1,progress*longest/durations[index]);node.style.setProperty('--project-marker-fill',`${fill*100}%`);node.dataset.markerInk=fill<=0?'light':fill>=1?'dark':'split';});
     }
   };
-  const scheduleCenterHighlight=()=>{if(mobile.matches&&nativeScrollHighlight)return;if(!centerFrame)centerFrame=requestAnimationFrame(highlightCenter);};
+  const scheduleCenterHighlight=()=>{if(!mobile.matches||nativeScrollHighlight)return;if(!centerFrame)centerFrame=requestAnimationFrame(highlightCenter);};
   const centerObserver=new ResizeObserver(scheduleCenterHighlight);
   for(const item of items)centerObserver.observe(item.action);
   const filterObserver=new MutationObserver(scheduleCenterHighlight);

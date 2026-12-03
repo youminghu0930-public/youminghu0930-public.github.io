@@ -12,7 +12,9 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
   const binaryBackground=binary ?? Boolean(hero?.closest('.work-page'));
   const mobileBinary=matchMedia('(max-width: 767px)');
   const binaryCells=new Map();
-  let binaryFrame=0,binaryLastTime=0;
+  const binaryGrid=binaryBackground?document.createElement('canvas'):null;
+  let binaryGridKey='';
+  let binaryFrame=0,binaryLastTime=0,paintFrame=0;
   const cursor = document.createElement('div');
   cursor.className = 'pointer-diamond';
   cursor.setAttribute('aria-hidden', 'true');
@@ -110,6 +112,12 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
   const accent = palette.getPropertyValue('--accent').trim();
   const muted = palette.getPropertyValue('--muted').trim();
   function draw() {
+    // Pointer, scroll, resize, and settling can arrive in the same display frame.
+    // Paint once rather than rasterizing the complete canvas for each event.
+    cancelAnimationFrame(binaryFrame);binaryFrame=0;
+    if(!paintFrame)paintFrame=requestAnimationFrame(()=>{paintFrame=0;paint();});
+  }
+  function paint() {
     if (!ctx) return;
     cancelAnimationFrame(binaryFrame);binaryFrame=0;
     const now=performance.now();
@@ -117,11 +125,23 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     binaryLastTime=now;
     let binarySettling=false;
     const rect = canvas.getBoundingClientRect();
+    // Keep the existing image, but stop painting a landing that is offscreen.
+    if(document.hidden||rect.bottom<=0||rect.top>=innerHeight||!rect.width||!rect.height){binaryLastTime=0;return;}
     const ratio = Math.min(devicePixelRatio || 1, hero.closest('.contact-page') ? 1 : 2);
     const width = Math.round(rect.width * ratio), height = Math.round(rect.height * ratio);
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
+    if(binaryGrid){
+      const gridKey=`${width}:${height}:${ratio}:${mobileBinary.matches}`;
+      if(binaryGridKey!==gridKey){
+        binaryGridKey=gridKey;binaryGrid.width=width;binaryGrid.height=height;
+        const base=binaryGrid.getContext('2d');base.setTransform(ratio,0,0,ratio,0,0);
+        base.font=`${mobileBinary.matches?9:11}px monospace`;base.textAlign='center';base.textBaseline='middle';base.globalAlpha=options.binaryBaseOpacity;base.fillStyle=muted;
+        for(let y=options.dotSpacing/2;y<rect.height;y+=options.dotSpacing)for(let x=options.dotSpacing/2;x<rect.width;x+=options.dotSpacing)base.fillText('0',x,y);
+      }
+      ctx.globalAlpha=1;ctx.drawImage(binaryGrid,0,0,rect.width,rect.height);
+    }
     const bounds = hero.getBoundingClientRect();
     const stripeBounds = stripe?.getBoundingClientRect();
     const interactionBottom = Math.max(bounds.bottom, stripeBounds?.bottom ?? bounds.bottom);
@@ -140,6 +160,7 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
         let visibility=influence,magnification=influence;
         if(binaryBackground){
           const key=`${x}:${y}`,previous=binaryCells.get(key)||{visibility:0,conversion:0,magnification:0};
+          if((!inside||distance>=influenceRadius)&&!previous.visibility&&!previous.conversion&&!previous.magnification)continue;
           const strength=pointer?.touch?touchStrength:1;
           // A broad readable core, with smooth fading confined to the outer rim.
           const visibilityCore=mobileBinary.matches?.15:options.binaryVisibilityCore;
@@ -172,6 +193,8 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
           ctx.globalAlpha=influence*influence;ctx.fillStyle=glow;ctx.fillRect(px-8,py-8,16,16);
         }
         if(binaryBackground){
+          // Replace only changing cells; the rest comes from the cached grid.
+          ctx.clearRect(x-options.dotSpacing/2,y-options.dotSpacing/2,options.dotSpacing,options.dotSpacing);
           ctx.font=`${(mobileBinary.matches?9:11)*(1+magnification*options.dotEnlargement)}px monospace`;
           ctx.textAlign='center';ctx.textBaseline='middle';
           ctx.shadowColor=mobileBinary.matches?'transparent':accent;
@@ -195,7 +218,7 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
     }
     ctx.globalAlpha = 1;
     canvas.dataset.paintRevision=String((Number(canvas.dataset.paintRevision)||0)+1);
-    if(binaryBackground&&binarySettling&&!signal.aborted)binaryFrame=requestAnimationFrame(draw);
+    if(binaryBackground&&binarySettling&&!signal.aborted)binaryFrame=requestAnimationFrame(()=>{binaryFrame=0;paint();});
   }
   function position() {
     if (!pointer) return;
@@ -338,5 +361,5 @@ export function installPointerEffects(hero,{backgroundOnly=false,binary}={}) {
   const observer = new ResizeObserver(() => { position(); draw(); });
   if (hero) observer.observe(hero);
   hide();
-  return () => { cancelAnimationFrame(binaryFrame);binaryCells.clear(); cancelAnimationFrame(trackingFrame); cancelAnimationFrame(touchFrame); resetMagnets(); clearTimeout(releaseTimer); stopFlights(); controller.abort(); stateObserver.disconnect(); observer.disconnect(); targetObserver.disconnect(); cursor.remove(); };
+  return () => { cancelAnimationFrame(paintFrame);cancelAnimationFrame(binaryFrame);binaryCells.clear();if(binaryGrid){binaryGrid.width=0;binaryGrid.height=0;} cancelAnimationFrame(trackingFrame); cancelAnimationFrame(touchFrame); resetMagnets(); clearTimeout(releaseTimer); stopFlights(); controller.abort(); stateObserver.disconnect(); observer.disconnect(); targetObserver.disconnect(); cursor.remove(); };
 }
