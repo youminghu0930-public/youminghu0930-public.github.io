@@ -4,8 +4,8 @@
 @font-face { font-family:"Geist Mono"; src:{{MonoFontSource}} format("woff2"); font-weight:100 900; font-style:normal; font-display:swap; }
 :root { color-scheme: {{RootColorScheme}}; font-family: {{RootFontFamily}}; font-synthesis: none; font-size: {{RootFontSize}}; color: {{RootColor}}; background: {{RootBackground}}; --muted: {{RootMuted}}; --accent: {{RootAccent}}; --secondary: {{RootSecondary}}; --border: {{RootBorder}}; --surface: {{RootSurface}}; --button-text: {{RootButtonText}}; --overlay: {{RootOverlay}}; --toggle-background: {{RootToggleBackground}}; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; line-height: {{BodyLineHeight}}; }
+html { scroll-behavior: smooth; background:{{RootBackground}}; }
+body { margin: 0; line-height: {{BodyLineHeight}}; background:{{RootBackground}}; }
 main, footer { width: {{MainFooterWidth}}; margin-left: {{MainFooterMarginLeft}}; margin-right: {{MainFooterMarginRight}}; transition: {{MainFooterTransition}}; }
 main { padding: {{MainPadding}}; }
 .hero { max-width: {{HeroMaxWidth}}; }

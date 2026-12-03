@@ -5,8 +5,8 @@
 @font-face { font-family:"Geist Mono"; src:url("materials/data/fonts/GeistMono-Variable.woff2") format("woff2"); font-weight:100 900; font-style:normal; font-display:swap; }
 :root { color-scheme: dark; font-family: "Geist Sans", "Noto Sans TC", system-ui, sans-serif; font-synthesis: none; font-size: 16px; color: hsl(0 0% 87%); background: #080808; --muted: hsl(0 0% 71%); --accent: hsl(140 100% 47%); --secondary: hsl(193 100% 47%); --border: #242424; --surface: #101010; --button-text: hsl(0 0% 13%); --overlay: rgb(0 0 0 / 60%); --toggle-background: rgb(8 8 8 / 94%); }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; line-height: 1.6; }
+html { scroll-behavior: smooth; background:#080808; }
+body { margin: 0; line-height: 1.6; background:#080808; }
 main, footer { width: min(1120px, calc(100% - 292px)); margin-left: 260px; margin-right: 32px; transition: width 300ms ease, margin-left 300ms ease; }
 main { padding: 90px 0 64px; }
 .hero { max-width: 950px; }
